@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP Onderdelen – Trainingsplatform</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green: #1D9E75;
+  --green-light: #E1F5EE;
+  --green-dark: #0F6E56;
+  --amber: #BA7517;
+  --amber-light: #FAEEDA;
+  --blue: #185FA5;
+  --blue-light: #E6F1FB;
+  --red: #A32D2D;
+  --red-light: #FCEBEB;
+  --gray-50: #F7F7F6;
+  --gray-100: #EFEFED;
+  --gray-200: #DDDCDA;
+  --gray-400: #888780;
+  --gray-600: #5F5E5A;
+  --gray-900: #1C1C1A;
+  --bg: #FFFFFF;
+  --border: rgba(0,0,0,0.10);
+  --border-md: rgba(0,0,0,0.18);
+  --text: #1C1C1A;
+  --text-muted: #5F5E5A;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.10), 0 2px 4px rgba(0,0,0,0.06);
+}
+
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--gray-50); color: var(--text); min-height: 100vh; font-size: 15px; line-height: 1.6; }
+
+/* LOGIN */
+#login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0d1117 0%, #1a1a2e 40%, #0f2027 100%); position: relative; overflow: hidden; }
+#login-screen::before { content: ''; position: absolute; top: -30%; right: -10%; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(29,158,117,0.12), transparent 70%); pointer-events: none; }
+#login-screen::after { content: ''; position: absolute; bottom: -20%; left: -10%; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(24,95,165,0.10), transparent 70%); pointer-events: none; }
+
+.login-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); border-radius: 16px; padding: 44px 40px; width: 400px; max-width: 95vw; backdrop-filter: blur(20px); position: relative; z-index: 1; animation: fadeUp 0.4s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.login-logo { text-align: center; margin-bottom: 32px; }
+.login-logo .logo-mark { width: 52px; height: 52px; background: linear-gradient(135deg, var(--green), var(--green-dark)); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 14px; }
+.login-logo .brand-name { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: -0.02em; }
+.login-logo .brand-sub { font-size: 13px; color: rgba(255,255,255,0.4); margin-top: 3px; }
+.login-title { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 20px; }
+.login-form-group { margin-bottom: 14px; }
+.login-label { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.5); display: block; margin-bottom: 6px; letter-spacing: 0.04em; text-transform: uppercase; }
+.login-input { width: 100%; padding: 11px 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: var(--radius-sm); font-size: 14px; font-family: inherit; color: #fff; transition: border-color 0.15s, background 0.15s; }
+.login-input::placeholder { color: rgba(255,255,255,0.25); }
+.login-input:focus { outline: none; border-color: var(--green); background: rgba(255,255,255,0.10); }
+.login-btn { width: 100%; padding: 12px; background: var(--green); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; margin-top: 20px; transition: background 0.15s, transform 0.1s; }
+.login-btn:hover { background: var(--green-dark); }
+.login-btn:active { transform: scale(0.99); }
+.login-error { background: rgba(163,45,45,0.2); border: 1px solid rgba(163,45,45,0.4); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; color: #ff8a8a; margin-top: 12px; display: none; }
+.login-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 24px 0 16px; }
+.login-role-note { font-size: 12px; color: rgba(255,255,255,0.3); text-align: center; }
+
+/* APP SHELL */
+#app-shell { display: none; }
+#app-shell.visible { display: flex; min-height: 100vh; }
+.sidebar { width: 240px; background: var(--gray-900); color: #fff; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 10; }
+.sidebar-logo { padding: 20px 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.sidebar-logo .brand { font-size: 15px; font-weight: 600; color: #fff; }
+.sidebar-logo .sub { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+.sidebar-nav { flex: 1; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; color: rgba(255,255,255,0.55); transition: all 0.15s; border: none; background: none; width: 100%; text-align: left; }
+.nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.9); }
+.nav-item.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 500; }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-section { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: rgba(255,255,255,0.25); padding: 14px 12px 4px; text-transform: uppercase; }
+.sidebar-bottom { padding: 14px 10px; border-top: 1px solid rgba(255,255,255,0.08); }
+.user-pill { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-sm); margin-bottom: 8px; }
+.user-pill .uname { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.8); }
+.user-pill .urole { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 1px; }
+.logout-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: none; background: none; color: rgba(255,255,255,0.35); font-size: 12px; font-family: inherit; cursor: pointer; border-radius: var(--radius-sm); transition: all 0.15s; }
+.logout-btn:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.6); }
+.main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+.topbar { background: var(--bg); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 5; }
+.topbar-title { font-size: 17px; font-weight: 600; }
+.topbar-sub { font-size: 13px; color: var(--text-muted); margin-top: 1px; }
+.content { padding: 28px; flex: 1; }
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* CARDS */
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.stat-num { font-size: 28px; font-weight: 700; color: var(--text); }
+.stat-label { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+/* BADGES */
+.badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.badge.green { background: var(--green-light); color: var(--green-dark); }
+.badge.amber { background: var(--amber-light); color: var(--amber); }
+.badge.blue { background: var(--blue-light); color: var(--blue); }
+.badge.red { background: var(--red-light); color: var(--red); }
+.badge.gray { background: var(--gray-100); color: var(--gray-600); }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border-md); background: var(--bg); color: var(--text); font-family: inherit; transition: all 0.15s; }
+.btn:hover { background: var(--gray-50); }
+.btn.primary { background: var(--gray-900); color: #fff; border-color: transparent; }
+.btn.primary:hover { background: #2d2d2b; }
+.btn.green-btn { background: var(--green); color: #fff; border-color: transparent; }
+.btn.green-btn:hover { background: var(--green-dark); }
+.btn.sm { padding: 5px 11px; font-size: 12px; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn.danger { background: var(--red-light); color: var(--red); border-color: transparent; }
+.btn.danger:hover { background: #f5d5d5; }
+
+/* PROGRESS */
+.progress-bar { background: var(--gray-100); border-radius: 999px; height: 5px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 999px; background: var(--green); transition: width 0.5s ease; }
+
+/* AVATAR */
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; color: #fff; }
+
+/* MODULE CARDS */
+.module-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.module-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; display: flex; flex-direction: column; gap: 14px; }
+.module-card:hover { border-color: var(--border-md); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.module-card.locked { opacity: 0.55; cursor: not-allowed; }
+.module-card.locked:hover { transform: none; box-shadow: var(--shadow); }
+.module-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.module-title { font-size: 15px; font-weight: 600; }
+.module-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.module-completed { color: var(--green); font-size: 12px; font-weight: 600; margin-top: 4px; }
+
+/* AGENT TABLE */
+.agent-table { width: 100%; border-collapse: collapse; }
+.agent-table th { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 0 12px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+.agent-table td { padding: 14px 12px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+.agent-table tr:last-child td { border-bottom: none; }
+
+/* QUIZ */
+.quiz-opt { padding: 12px 16px; border: 1.5px solid var(--border-md); border-radius: var(--radius-sm); margin-bottom: 8px; cursor: pointer; font-size: 14px; transition: all 0.15s; display: flex; align-items: center; gap: 10px; }
+.quiz-opt:hover { border-color: var(--gray-400); background: var(--gray-50); }
+.quiz-opt.selected { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+.quiz-opt.correct { border-color: var(--green); background: var(--green-light); color: var(--green-dark); }
+.quiz-opt.wrong { border-color: var(--red); background: var(--red-light); color: var(--red); }
+.quiz-opt-letter { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+
+/* SLIDE VIEWER */
+.slide-area { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: var(--radius); min-height: 340px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 48px; text-align: center; position: relative; overflow: hidden; margin-bottom: 16px; }
+.slide-area::before { content: ''; position: absolute; top: -40%; right: -10%; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(29,158,117,0.15), transparent 70%); pointer-events: none; }
+.slide-day-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--green); text-transform: uppercase; margin-bottom: 10px; }
+.slide-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 14px; line-height: 1.3; }
+.slide-body { font-size: 14px; color: rgba(255,255,255,0.75); line-height: 1.8; max-width: 580px; }
+.slide-body ul { text-align: left; list-style: none; margin-top: 10px; }
+.slide-body ul li { padding: 5px 0; padding-left: 20px; position: relative; }
+.slide-body ul li::before { content: '→'; position: absolute; left: 0; color: var(--green); }
+.slide-body .tip-box { background: rgba(29,158,117,0.12); border-radius: var(--radius-sm); padding: 12px 16px; margin-top: 14px; text-align: left; border-left: 3px solid var(--green); font-size: 13px; color: rgba(255,255,255,0.85); }
+.slide-body .example-box { background: rgba(255,255,255,0.07); border-radius: var(--radius-sm); padding: 12px 16px; margin-top: 12px; text-align: left; border-left: 3px solid rgba(255,255,255,0.3); font-style: italic; font-size: 13px; }
+
+/* SPINNER */
+.spinner { width: 32px; height: 32px; border: 2px solid rgba(255,255,255,0.2); border-top-color: var(--green); border-radius: 50%; animation: spin 0.8s linear infinite; }
+.spinner-sm { width: 18px; height: 18px; border: 2px solid var(--gray-200); border-top-color: var(--green); border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* MODAL */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; display: none; align-items: center; justify-content: center; }
+.modal-backdrop.open { display: flex; }
+.modal { background: var(--bg); border-radius: var(--radius); padding: 28px; width: 500px; max-width: 95vw; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md); animation: fadeUp 0.2s ease; }
+.modal-title { font-size: 17px; font-weight: 600; margin-bottom: 18px; }
+
+/* FORM */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+.form-input { width: 100%; padding: 9px 12px; border: 1px solid var(--border-md); border-radius: var(--radius-sm); font-size: 14px; font-family: inherit; color: var(--text); background: var(--bg); transition: border-color 0.15s; }
+.form-input:focus { outline: none; border-color: var(--green); }
+select.form-input { cursor: pointer; }
+textarea.form-input { resize: vertical; }
+
+/* COMPLETION */
+.completion-circle { width: 100px; height: 100px; border-radius: 50%; background: var(--green-light); border: 3px solid var(--green); display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px; }
+
+/* ACTIVITY */
+.activity-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.activity-item:last-child { border-bottom: none; }
+.activity-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-top: 6px; flex-shrink: 0; }
+
+/* TABS */
+.tab-bar { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+.tab-btn { padding: 10px 18px; font-size: 14px; cursor: pointer; color: var(--text-muted); border: none; background: none; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; transition: all 0.15s; }
+.tab-btn.active { color: var(--text); border-bottom-color: var(--gray-900); font-weight: 500; }
+.tab-btn:hover:not(.active) { color: var(--text); }
+
+/* UTILITIES */
+.row { display: flex; gap: 16px; align-items: center; }
+.row-between { display: flex; align-items: center; justify-content: space-between; }
+.gap-8 { gap: 8px; }
+.mt-4 { margin-top: 4px; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-24 { margin-bottom: 24px; }
+.text-sm { font-size: 13px; }
+.text-muted { color: var(--text-muted); }
+.font-600 { font-weight: 600; }
+.section-head { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+
+/* WELCOME BANNER */
+.welcome-banner { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: var(--radius); padding: 28px 32px; margin-bottom: 24px; position: relative; overflow: hidden; }
+.welcome-banner::before { content: ''; position: absolute; top: -50%; right: -5%; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(29,158,117,0.15), transparent 70%); pointer-events: none; }
+.welcome-banner h2 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+.welcome-banner p { font-size: 14px; color: rgba(255,255,255,0.6); }
+
+/* PROGRESS GRID */
+.my-progress-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+.progress-module-item { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.progress-module-item .pm-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.progress-module-item .pm-status { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+
+/* EDIT MODULE SLIDE SECTION */
+.slide-edit-item { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 10px; background: var(--gray-50); }
+.slide-edit-item .slide-edit-header { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-muted); }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .module-grid { grid-template-columns: repeat(2, 1fr); }
+  .my-progress-grid { grid-template-columns: repeat(2, 1fr); }
+  .sidebar { width: 200px; }
+  .main { margin-left: 200px; }
+}
+@media (max-width: 640px) {
+  .module-grid, .my-progress-grid { grid-template-columns: 1fr; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-mark">🎓</div>
+      <div class="brand-name">AP Onderdelen</div>
+      <div class="brand-sub">Trainingsplatform · Onboarding 2026</div>
+    </div>
+    <div class="login-title">Inloggen op uw account</div>
+    <div class="login-form-group">
+      <label class="login-label">Gebruikersnaam</label>
+      <input type="text" class="login-input" id="login-username" placeholder="bijv. samantha" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <div class="login-form-group">
+      <label class="login-label">Wachtwoord</label>
+      <input type="password" class="login-input" id="login-password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <div class="login-error" id="login-error">Gebruikersnaam of wachtwoord is onjuist. Probeer opnieuw.</div>
+    <button class="login-btn" onclick="doLogin()">Inloggen →</button>
+    <div class="login-divider"></div>
+    <div class="login-role-note">Heb je nog geen account? Neem contact op met de beheerder.</div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app-shell">
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">AP Onderdelen</div>
+      <div class="sub">Trainingsplatform</div>
+    </div>
+    <div class="sidebar-nav" id="sidebar-nav"></div>
+    <div class="sidebar-bottom">
+      <div class="user-pill">
+        <div class="avatar" id="sidebar-avatar" style="background:var(--green);width:32px;height:32px;font-size:11px;"></div>
+        <div>
+          <div class="uname" id="sidebar-uname">–</div>
+          <div class="urole" id="sidebar-urole">–</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()"><span>⎋</span> Uitloggen</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="page-title">Dashboard</div>
+        <div class="topbar-sub" id="page-sub"></div>
+      </div>
+      <div class="row gap-8" id="topbar-actions"></div>
+    </div>
+    <div class="content" id="main-content"></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-backdrop" id="modal-edit-agent">
+  <div class="modal">
+    <div class="modal-title">✏️ Agent bewerken</div>
+    <input type="hidden" id="edit-agent-id" />
+    <div class="form-group"><label class="form-label">Volledige naam</label><input type="text" class="form-input" id="edit-agent-name" /></div>
+    <div class="form-group"><label class="form-label">Gebruikersnaam</label><input type="text" class="form-input" id="edit-agent-username" /></div>
+    <div class="form-group">
+      <label class="form-label">Huidig wachtwoord</label>
+      <div style="display:flex;align-items:center;gap:8px;background:var(--gray-50);border:1px solid var(--border-md);border-radius:var(--radius-sm);padding:8px 12px;">
+        <span id="edit-agent-current-pw" style="flex:1;font-family:monospace;font-size:13px;letter-spacing:0.08em;color:var(--text-muted);">••••••••</span>
+        <button type="button" id="btn-show-pw" onclick="toggleCurrentPw()" style="border:none;background:var(--blue-light);color:var(--blue);border-radius:4px;padding:3px 10px;font-size:12px;cursor:pointer;font-weight:600;">👁 Tonen</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nieuw wachtwoord <span style="font-weight:400;color:var(--text-muted);text-transform:none;">(laat leeg = niet wijzigen)</span></label>
+      <div style="position:relative;">
+        <input type="password" class="form-input" id="edit-agent-password" placeholder="Nieuw wachtwoord invoeren" style="padding-right:80px;" />
+        <button type="button" onclick="toggleNewPw()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;font-size:12px;color:var(--blue);font-weight:600;">Tonen</button>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Locatie</label><select class="form-input" id="edit-agent-location"><option value="SU">Suriname</option><option value="NL">Nederland</option></select></div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn green-btn" style="flex:1" onclick="saveEditAgent()">Opslaan</button>
+      <button class="btn" style="flex:1" onclick="closeModal('modal-edit-agent')">Annuleren</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-add-agent">
+  <div class="modal">
+    <div class="modal-title">➕ Agent toevoegen</div>
+    <div class="form-group"><label class="form-label">Volledige naam</label><input type="text" class="form-input" id="new-agent-name" placeholder="bijv. Samantha Jansen" /></div>
+    <div class="form-group"><label class="form-label">Gebruikersnaam (inlognaam)</label><input type="text" class="form-input" id="new-agent-username" placeholder="bijv. samantha" /></div>
+    <div class="form-group"><label class="form-label">Wachtwoord</label><input type="password" class="form-input" id="new-agent-password" placeholder="Tijdelijk wachtwoord" /></div>
+    <div class="form-group"><label class="form-label">Locatie</label><select class="form-input" id="new-agent-location"><option value="SU">Suriname</option><option value="NL">Nederland</option></select></div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn green-btn" style="flex:1" onclick="addAgent()">Toevoegen</button>
+      <button class="btn" style="flex:1" onclick="closeModal('modal-add-agent')">Annuleren</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-add-module">
+  <div class="modal">
+    <div class="modal-title">📋 Module toevoegen</div>
+    <div class="form-group"><label class="form-label">Module naam</label><input type="text" class="form-input" id="new-mod-name" placeholder="bijv. Dag 4 – Klachtafhandeling" /></div>
+    <div class="form-group"><label class="form-label">Dag label</label><input type="text" class="form-input" id="new-mod-day" placeholder="bijv. Dag 4" /></div>
+    <div class="form-group"><label class="form-label">Onderwerpen (komma-gescheiden)</label><input type="text" class="form-input" id="new-mod-topics" placeholder="bijv. Klacht registreren, Tone of voice, Escalatie" /></div>
+    <div class="form-group"><label class="form-label">Beschrijving / korte introductie</label><textarea class="form-input" id="new-mod-content" rows="4" placeholder="Beschrijf de inhoud van de module..."></textarea></div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn green-btn" style="flex:1" onclick="addModule()">Toevoegen</button>
+      <button class="btn" style="flex:1" onclick="closeModal('modal-add-module')">Annuleren</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-edit-module" style="align-items:flex-start;padding:20px;overflow-y:auto;">
+  <div class="modal" style="width:720px;max-width:98vw;max-height:92vh;overflow-y:auto;">
+    <div class="modal-title">✏️ Module bewerken</div>
+    <input type="hidden" id="edit-mod-id" />
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div class="form-group" style="margin:0"><label class="form-label">Module naam</label><input type="text" class="form-input" id="edit-mod-name" /></div>
+      <div class="form-group" style="margin:0"><label class="form-label">Dag label</label><input type="text" class="form-input" id="edit-mod-day" /></div>
+    </div>
+    <div class="form-group"><label class="form-label">Beschrijving</label><textarea class="form-input" id="edit-mod-desc" rows="2" style="resize:vertical;"></textarea></div>
+    <div class="form-group"><label class="form-label">Onderwerpen quiz (komma-gescheiden)</label><input type="text" class="form-input" id="edit-mod-topics" /></div>
+
+    <div style="border-top:1px solid var(--border);margin:16px 0;padding-top:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:14px;font-weight:600;">📄 Slides</div>
+        <button class="btn sm green-btn" onclick="addSlideField()">+ Slide toevoegen</button>
+      </div>
+      <div id="edit-slides-container" style="display:flex;flex-direction:column;gap:12px;max-height:240px;overflow-y:auto;padding-right:4px;"></div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);margin:16px 0;padding-top:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:14px;font-weight:600;">❓ Quizvragen</div>
+        <button class="btn sm green-btn" onclick="addQuizField()">+ Vraag toevoegen</button>
+      </div>
+      <div id="edit-quiz-container" style="display:flex;flex-direction:column;gap:12px;max-height:280px;overflow-y:auto;padding-right:4px;"></div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:12px;">
+      <button class="btn green-btn" style="flex:1" onclick="saveEditModule()">💾 Opslaan</button>
+      <button class="btn" style="flex:1" onclick="closeModal('modal-edit-module')">Annuleren</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+const COLORS = ['#1D9E75','#185FA5','#BA7517','#6B46C1','#C44569','#2C3E50','#E74C3C','#8E44AD'];
+
+let USERS = [
+  { id:'admin1', name:'Leandro', username:'leandro', password:'admin2026', role:'admin', location:'NL', color: COLORS[1] },
+  { id:'a1', name:'Bram', username:'bram', password:'bram2026', role:'agent', location:'NL', color: COLORS[0], progress:{}, scores:{} },
+  { id:'a2', name:'Manolito', username:'manolito', password:'manolito2026', role:'agent', location:'NL', color: COLORS[3], progress:{}, scores:{} },
+  { id:'a3', name:'Noa', username:'noa', password:'noa2026', role:'agent', location:'NL', color: COLORS[4], progress:{}, scores:{} },
+  { id:'a4', name:'Samantha', username:'samantha', password:'sam2026', role:'agent', location:'SU', color: COLORS[0], progress:{}, scores:{} },
+  { id:'a5', name:'Pricilla', username:'pricilla', password:'pricilla2026', role:'agent', location:'SU', color: COLORS[1], progress:{}, scores:{} },
+  { id:'a6', name:'Sghantifa', username:'sghantifa', password:'sghantifa2026', role:'agent', location:'SU', color: COLORS[2], progress:{}, scores:{} },
+  { id:'a7', name:'Gaitrie', username:'gaitrie', password:'gaitrie2026', role:'agent', location:'SU', color: COLORS[3], progress:{}, scores:{} },
+  { id:'a8', name:'Shenaida', username:'shenaida', password:'shenaida2026', role:'agent', location:'SU', color: COLORS[4], progress:{}, scores:{} },
+];
+
+let MODULES = [
+  {
+    id: 'dag1',
+    title: 'Dag 1 – Kennismaking & Cultuur',
+    dayLabel: 'DAG 1',
+    icon: '🤝',
+    iconBg: '#E1F5EE',
+    desc: 'Leer het team kennen, begrijp de organisatiestructuur en ontdek de missie, visie en kernwaarden van AP Onderdelen.',
+    quizTopics: ['Organisatiestructuur','Missie & visie','Kernwaarden','KPI\'s','Escalatiestructuur'],
+    slides: [
+      {
+        title: 'Welkom bij AP Onderdelen',
+        intro: 'AP Onderdelen is opgericht door Dirk en Pepijn en is in de afgelopen jaren sterk gegroeid van een kleine dropship onderneming naar een professionele organisatie met meerdere medewerkers en een groot magazijn. Jij maakt nu deel uit van dit groeiende team. We zijn actief vanuit Nederland én Suriname, en werken dagelijks samen om klanten de beste service te bieden.',
+        points: ['Opgericht door Dirk en Pepijn', 'Gegroeid van dropship naar full-service webshop', 'Teams in Nederland (NL) en Suriname (SU)', 'Groot assortiment producten tegen aantrekkelijke prijzen'],
+        tip: 'Elk team heeft zijn eigen sterke kanten — samenwerking over de teams heen is de sleutel tot succes.'
+      },
+      {
+        title: 'Organisatiestructuur',
+        intro: 'De organisatie is opgedeeld in afdelingen die nauw samenwerken. Als klantenservicemedewerker werk je dagelijks samen met het magazijn, de logistieke afdeling en IT om klanten zo goed mogelijk te helpen.',
+        points: ['Directie / Eigenaren – Dirk en Pepijn: strategie en eindverantwoordelijkheid', 'Klantenservice – jij! – klantcontact via telefoon, chat en e-mail', 'Magazijn / Logistiek – verwerking bestellingen, verpakking en verzending', 'Marketing en Verkoop – promoties en klantacquisitie', 'IT / Systemen – beheer van Zendesk, Yuki en overige tools'],
+        tip: 'Klantenservice werkt nauw samen met het magazijn. Goede communicatie voorkomt fouten en vertragingen.'
+      },
+      {
+        title: 'Missie, Visie & Kernwaarden',
+        intro: 'De missie van AP Onderdelen is helder: klanten voorzien van een breed assortiment producten tegen aantrekkelijke prijzen, met snelle en kwalitatieve service. Onze visie is om als webshop verder te groeien door processen te automatiseren en de klantenservice continu te verbeteren.',
+        points: ['Missie: breed assortiment, scherpe prijzen, uitstekende service', 'Visie: groeien, automatiseren en kwaliteit verhogen', 'Kernwaarde 1: Klantgericht werken', 'Kernwaarde 2: Oplossingsgericht denken', 'Kernwaarde 3: Samenwerking tussen teams', 'Kernwaarde 4: Continue verbetering van processen'],
+        tip: 'Kernwaarden zijn niet alleen woorden — ze bepalen hoe wij ons werk elke dag doen.'
+      },
+      {
+        title: 'Wat betekent klantgerichtheid?',
+        intro: 'Klantgerichtheid is de kern van alles wat we doen bij AP Onderdelen. Het betekent dat we altijd nadenken vanuit het perspectief van de klant: wat heeft deze klant nodig, hoe snel kan ik helpen, en hoe zorg ik ervoor dat de klant geen tweede keer hoeft te bellen?',
+        points: ['Klanttevredenheid van minimaal 90% als doelstelling', 'Snelle reacties: klanten willen niet lang wachten', 'Duidelijke en eerlijke communicatie op elk moment', 'Directe oplossingen: liefst in het eerste contactmoment', 'Empathisch luisteren: begrijp de situatie van de klant'],
+        tip: 'Gouden regel: streef ernaar dat klanten slechts ONE keer contact hoeven op te nemen. First Contact Resolution (FCR) is de maatstaf.'
+      },
+      {
+        title: 'Verwachtingen van jouw rol',
+        intro: 'Als klantenservicemedewerker ben jij het gezicht van AP Onderdelen voor onze klanten. De manier waarop jij omgaat met vragen en klachten bepaalt of een klant positief terugkijkt op zijn ervaring met ons bedrijf.',
+        points: ['Klanten professioneel, vriendelijk en empathisch helpen', 'Problemen snel en oplossingsgericht behandelen', 'Interne procedures en richtlijnen consequent volgen', 'Goed samenwerken met collega\'s in NL en SU', 'Zelfstandig werken én tijdig hulp vragen wanneer nodig', 'Alle klantcontacten correct registreren in Zendesk'],
+        tip: 'Zelfontwikkeling is belangrijk — training en coaching zijn beschikbaar om jou te helpen groeien.'
+      },
+      {
+        title: 'KPI\'s – Hoe meten we succes?',
+        intro: 'KPI staat voor Key Performance Indicator. Dit zijn meetbare doelstellingen die aangeven hoe goed de klantenservice presteert. Bij AP Onderdelen meten we drie hoofdgebieden: klanttevredenheid, efficiëntie en kwaliteit.',
+        points: ['Klanttevredenheid (CSAT): doel ≥ 90% tevreden klanten', 'First Contact Resolution (FCR): liefst binnen 1-2 contactmomenten opgelost', 'SLA-naleving: reageren binnen de afgesproken responstijd', 'Kwaliteitsscores: gemeten via evaluaties en rapportages', 'Productiviteit: aantal afgehandelde tickets per dag'],
+        tip: 'KPI\'s zijn geen straf — ze helpen jou en het team om te groeien en problemen vroeg te signaleren.'
+      },
+      {
+        title: 'Escalatiestructuur',
+        intro: 'Niet elke klantvraag kun jij direct zelf oplossen — en dat is prima. Er is een duidelijk escalatiepad zodat klanten altijd de juiste hulp krijgen, ook bij complexe problemen.',
+        points: ['Stap 1: Medewerker probeert eerst zelf een oplossing te vinden', 'Stap 2: Overleg met collega of senior medewerker', 'Stap 3: Escalatie naar andere afdeling (magazijn, leverancier, IT)', 'Stap 4: Escalatie naar management bij uitzonderlijke gevallen', 'Altijd: duidelijke notities in Zendesk over wat al geprobeerd is'],
+        tip: 'Het doel van escalatie is snellere oplossingen — niet doorgeven om van een probleem af te zijn. Geef altijd volledige context mee.'
+      },
+      {
+        title: 'Systemen – Eerste introductie',
+        intro: 'Je werkt met meerdere systemen die samen zorgen voor een efficiënte klantenservice. Morgen gaan we dieper in op elk systeem, maar hier is een eerste overzicht van de belangrijkste tools.',
+        points: ['Zendesk: klantensysteem voor tickets, communicatie en rapportages', 'Yuki: intern systeem voor bestellingen, klantgegevens en leveranciersinformatie', 'Kennisbank: procedures, standaardantwoorden en werkwijzen', 'Rapportages en dashboards: inzicht in prestaties en KPI\'s'],
+        tip: 'Zorg dat je altijd in het juiste systeem werkt. Zendesk is voor klantcommunicatie, Yuki voor interne informatie.'
+      },
+    ],
+    quiz: [
+      { q: 'Wie heeft AP Onderdelen opgericht?', opts: ['Bram en Manolito', 'Dirk en Pepijn', 'Leandro en Noa', 'Samantha en Gaitrie'], ans: 1 },
+      { q: 'Wat is de klanttevredenheidsdoelstelling bij AP Onderdelen?', opts: ['Minimaal 70%', 'Minimaal 80%', 'Minimaal 90%', 'Minimaal 95%'], ans: 2 },
+      { q: 'Wat is de missie van AP Onderdelen?', opts: ['Zoveel mogelijk producten verkopen', 'Klanten voorzien van een breed assortiment tegen aantrekkelijke prijzen met goede service', 'Groeien als bedrijf in Nederland', 'Kosten verlagen door automatisering'], ans: 1 },
+      { q: 'Welke van de volgende is GEEN kernwaarde van AP Onderdelen?', opts: ['Klantgericht werken', 'Oplossingsgericht denken', 'Maximale winst behalen', 'Continue verbetering van processen'], ans: 2 },
+      { q: 'Wat is First Contact Resolution (FCR)?', opts: ['Elk ticket in één uur oplossen', 'Een klantprobleem oplossen in het eerste contactmoment', 'De eerste ticket van de dag behandelen', 'De klant direct doorverbinden met management'], ans: 1 },
+      { q: 'Wanneer escaleer je een klantvraag naar een andere afdeling?', opts: ['Altijd, bij elke vraag', 'Alleen bij financiële problemen', 'Als je het probleem zelf niet kunt oplossen na overleg met collega', 'Nooit, je lost alles zelf op'], ans: 2 },
+      { q: 'Wat staat KPI voor?', opts: ['Klant Proces Indicator', 'Key Performance Indicator', 'Klantenservice Prioriteit Index', 'Kwartaal Prestatie Informatie'], ans: 1 },
+      { q: 'Welk systeem gebruik je voor klantcommunicatie en ticketbeheer?', opts: ['Yuki', 'Microsoft Teams', 'Zendesk', 'Outlook'], ans: 2 },
+    ]
+  },
+  {
+    id: 'dag2',
+    title: 'Dag 2 – Systemen & Tools',
+    dayLabel: 'DAG 2',
+    icon: '⚙️',
+    iconBg: '#E6F1FB',
+    desc: 'Leer hoe je Zendesk gebruikt, tickets beheert en klanten professioneel helpt via chat, mail en telefoon.',
+    quizTopics: ['Zendesk ticketsysteem','Ticketstatussen','Interne notities','Chat','Mail','Telefoon','Veelgemaakte fouten'],
+    slides: [
+      {
+        title: 'Zendesk – Het Ticketsysteem',
+        intro: 'Zendesk is het centrale klantensysteem van AP Onderdelen. Alle klantvragen — of ze nu binnenkomen via e-mail, chat of telefoon — worden beheerd als tickets in Zendesk. Dit systeem zorgt ervoor dat geen enkele vraag verloren gaat en dat alle medewerkers overzicht hebben.',
+        points: ['Alle klantcontacten op één centrale plek beheren', 'Overzicht van alle openstaande, lopende en afgehandelde tickets', 'Efficiënte opvolging: elke ticket heeft een uniek nummer', 'Interne samenwerking: collega\'s kunnen notities toevoegen', 'AI-functies: samenvattingen en tekstverbetering', 'Rapportages voor KPI-monitoring en kwaliteitscontrole'],
+        tip: 'Zendesk-link: https://aponderdelenbvhelp.zendesk.com — sla dit op als favoriet in je browser.'
+      },
+      {
+        title: 'Anatomie van een Zendesk Ticket',
+        intro: 'Elk Zendesk ticket bevat alle informatie die je nodig hebt om een klant te helpen. Het is essentieel dat je begrijpt hoe een ticket is opgebouwd zodat je snel de juiste informatie vindt en correct registreert.',
+        points: ['Ticketnummer: unieke identificatie voor elk klantcontact', 'Klantgegevens: naam, e-mailadres, telefoonnummer', 'Onderwerp en probleemomschrijving: waarom neemt de klant contact op?', 'Status: actuele stand van het ticket (nieuw, open, pending, opgelost)', 'Interne notities: communicatie tussen medewerkers, onzichtbaar voor klant', 'Communicatiegeschiedenis: alle berichten heen en weer met de klant'],
+        tip: 'Zoek altijd eerst op ticketnummer of klantnaam in Zendesk voordat je een nieuw ticket aanmaakt — voorkom duplicaten.'
+      },
+      {
+        title: 'Ticketstatussen – Correct Gebruik',
+        intro: 'Elke ticketstatus heeft een duidelijke betekenis. Het correct gebruiken van statussen is cruciaal voor overzicht, rapportage en samenwerking binnen het team. Verkeerde statussen leiden tot gemiste SLA\'s en verwarring.',
+        points: ['NIEUW: ticket binnengekomen, nog niet bekeken of toegewezen', 'OPEN: ticket wordt actief behandeld door een medewerker', 'IN AFWACHTING (PENDING): wachten op reactie of informatie van de klant', 'GEPARKEERD: wachten op een interne afdeling (magazijn, leverancier, IT)', 'OPGELOST: probleem volledig afgehandeld — ticket kan nog heropend worden'],
+        tip: 'Gebruik PENDING alleen als je écht op de klant wacht. Gebruik GEPARKEERD als je op een interne partij wacht. Dit onderscheid is essentieel voor rapportages.'
+      },
+      {
+        title: 'Interne Notities – De Ruggengraat van Samenwerking',
+        intro: 'Interne notities zijn berichten binnen een ticket die alleen zichtbaar zijn voor medewerkers. Klanten zien ze NOOIT. Ze zijn essentieel voor overdracht, samenwerking en het bijhouden van wat er al gedaan is.',
+        points: ['Gebruik bij: samenvatting van telefoongesprekken', 'Gebruik bij: overdracht van een ticket aan een collega', 'Gebruik bij: wachten op informatie van het magazijn of leverancier', 'Gebruik bij: escalatie naar een andere afdeling', 'Schrijf altijd: Probleem → Actie ondernomen → Status → Volgende stap'],
+        tip: 'Voorbeeld goede notitie: "Klant gebeld op 14:30. Meldt vertraging bij levering #23456. Tracking gecontroleerd: pakket ligt bij PostNL depot. Klant geïnformeerd, wacht op bezorging morgen. Status: Geparkeerd."'
+      },
+      {
+        title: 'Chattool – Direct en Effectief',
+        intro: 'De live chat is het snelste kanaal voor klantcontact. Klanten verwachten directe antwoorden via chat — maximaal een paar minuten wachttijd. Dit kanaal is ideaal voor eenvoudige vragen en snelle informatieverstrekking.',
+        points: ['Begin altijd met een vriendelijke begroeting en stel jezelf voor', 'Gebruik korte, duidelijke antwoorden — geen lange alinea\'s', 'Stel gerichte vragen om het probleem snel te begrijpen', 'Ververs je kennis van het ordersysteem Yuki tijdens het gesprek', 'Sluit altijd af met een controlevraag: "Kan ik u nog ergens anders mee helpen?"'],
+        tip: 'Openingszin voorbeeld: "Goedemiddag! U spreekt met [naam]. Hoe kan ik u vandaag helpen?" Sluit af met: "Fijne dag verder, tot ziens!"'
+      },
+      {
+        title: 'Mail Workflow – Stap voor Stap',
+        intro: 'E-mail is het hoofdkanaal voor complexere vragen, klachten en situaties die meer onderzoek vereisen. Een goed opgebouwde e-mail geeft de klant vertrouwen en vermindert de kans op een volgend contactmoment.',
+        points: ['Stap 1: Klant stuurt e-mail → ticket automatisch aangemaakt in Zendesk', 'Stap 2: Ticket wordt toegewezen aan beschikbare medewerker', 'Stap 3: Medewerker analyseert de vraag en zoekt informatie op in Yuki', 'Stap 4: Antwoord opstellen met correcte structuur', 'Stap 5: Controleer antwoord op volledigheid en toon voordat je verstuurt', 'Stap 6: Ticket op OPGELOST of PENDING zetten, afhankelijk van situatie'],
+        tip: 'E-mail structuur: 1) Begroeting met naam klant, 2) Dankwoord voor bericht, 3) Antwoord/oplossing, 4) Eventuele extra informatie, 5) Nette afsluiting met naam en "Klantenservice AP Onderdelen"'
+      },
+      {
+        title: 'Telefoniesysteem – Gesprekken Registreren',
+        intro: 'Telefoon blijft een belangrijk kanaal, vooral voor urgente en emotionele situaties. Na elk gesprek is het essentieel om de inhoud te registreren in Zendesk — zo heb jij en je collega\'s altijd overzicht.',
+        points: ['Inkomend gesprek: begroet professioneel, vraag om naam en ordernummer', 'Tijdens gesprek: luister actief en stel gerichte vragen', 'Maak notities tijdens het gesprek — niet achteraf', 'Na gesprek: voeg samenvatting toe als interne notitie in Zendesk', 'Pas de ticketstatus aan op basis van de uitkomst', 'Plan eventuele vervolgactie en communiceer dit naar de klant'],
+        tip: 'Notitie-voorbeeld na gesprek: "Klant belt over vertraagde levering order #78901. Nieuwe levertijd doorgegeven: vrijdag 14 maart. Klant akkoord. Ticket: Opgelost."'
+      },
+      {
+        title: 'Veelgemaakte Fouten – Leer Ervan',
+        intro: 'Fouten maken hoort bij leren, maar door veelgemaakte fouten te kennen kun je ze van tevoren vermijden. Dit zijn de meest voorkomende valkuilen in de klantenservice die de kwaliteit en klanttevredenheid negatief beïnvloeden.',
+        points: ['❌ Verkeerde ticketstatus: ticket OPEN laten terwijl het opgelost is', '❌ Geen interne notities: collega\'s weten niet wat al gedaan is', '❌ Onvolledige antwoorden: klant moet opnieuw contact opnemen', '❌ Onprofessionele toon: geen begroeting, te kort, te informeel', '❌ Tickets niet documenteren: geen samenvatting van telefoongesprekken', '❌ Duplicaten aanmaken: niet zoeken of er al een ticket bestaat'],
+        tip: 'Kwaliteitscheck na elk ticket: Is de status correct? Heb ik alles gedocumenteerd? Is mijn antwoord volledig en professioneel? Pas dan sluit je het ticket.'
+      },
+    ],
+    quiz: [
+      { q: 'Welke Zendesk status gebruik je als je wacht op de klant voor meer informatie?', opts: ['Open', 'In afwachting (Pending)', 'Nieuw', 'Opgelost'], ans: 1 },
+      { q: 'Wat is het verschil tussen "In afwachting" en "Geparkeerd"?', opts: ['Er is geen verschil', 'Pending = wachten op klant, Geparkeerd = wachten op interne afdeling', 'Geparkeerd = wachten op klant, Pending = wachten op intern team', 'Pending = ticket is opgelost'], ans: 1 },
+      { q: 'Wie kan een interne notitie in Zendesk zien?', opts: ['Iedereen, inclusief de klant', 'Alleen managers', 'Alleen medewerkers, niet de klant', 'Alleen de agent die de notitie heeft geschreven'], ans: 2 },
+      { q: 'Wat is de juiste structuur voor een e-mail aan een klant?', opts: ['Direct het antwoord zonder inleiding', 'Begroeting → Antwoord/oplossing → Extra info → Nette afsluiting', 'Afsluiting eerst, dan het probleem', 'Alleen de oplossing, kort en bondig'], ans: 1 },
+      { q: 'Wat doe je ALTIJD na een telefoongesprek met een klant?', opts: ['Niets, het gesprek is klaar', 'Een samenvatting van het gesprek als interne notitie toevoegen in Zendesk', 'Het ticket direct sluiten', 'De klant een e-mail sturen'], ans: 1 },
+      { q: 'Welke van de volgende is een veelgemaakte fout in Zendesk?', opts: ['Te veel interne notities schrijven', 'Een ticket op "Opgelost" zetten terwijl het nog open staat', 'Te snel antwoorden op een e-mail', 'Een klant om zijn naam vragen'], ans: 1 },
+      { q: 'Wanneer maak je een intern notitie aan in plaats van een publiek antwoord?', opts: ['Wanneer je de klant informatie wilt geven', 'Wanneer je informatie deelt met collega\'s of andere afdelingen', 'Wanneer je het ticket wilt sluiten', 'Nooit, interne notities zijn niet nuttig'], ans: 1 },
+      { q: 'Wat is het doel van het Zendesk ticketsysteem?', opts: ['Alleen e-mails verwerken', 'Alle klantcontacten beheren, overzicht houden en samenwerking verbeteren', 'Facturen versturen', 'Voorraad bijhouden'], ans: 1 },
+    ]
+  },
+  {
+    id: 'dag3',
+    title: 'Dag 3 – Way of Working',
+    dayLabel: 'DAG 3',
+    icon: '🚀',
+    iconBg: '#FAEEDA',
+    desc: 'Dagstart, SLA, escalaties, kwaliteit en tone of voice — zo werk jij elke dag professioneel en effectief.',
+    quizTopics: ['Dagstart','SLA','Escalatieproces','Interne communicatie','Kwaliteit','Tone of Voice'],
+    slides: [
+      {
+        title: 'De Dagstart – Begin Goed',
+        intro: 'Elke werkdag bij AP Onderdelen begint met een dagstart. Dit is een korte, gestructureerde bespreking aan het begin van de werkdag om het team voor te bereiden op de dag. Een goede dagstart zorgt dat iedereen weet wat er speelt, wat de prioriteiten zijn en hoe druk het wordt.',
+        points: ['Overzicht van openstaande tickets en urgente cases', 'Drukteverwachting op basis van promoties, leveringen of seizoen', 'SLA-status: zijn er tickets die bijna de responstijd overschrijden?', 'Verdeling van taken en kanalen (chat, mail, telefoon)', 'Updates van andere afdelingen: logistiek, sales, IT'],
+        tip: 'Een goede dagstart duurt 10-15 minuten. Kom voorbereid — log alvast in op Zendesk en check je openstaande tickets.'
+      },
+      {
+        title: 'Teamstructuur Klantenservice',
+        intro: 'Weten wie je kunt aanspreken voor welk type vraag is essentieel voor een efficiënte klantenservice. De teamstructuur zorgt voor duidelijke verantwoordelijkheden en een soepel escalatiepad.',
+        points: ['Team Manager/Supervisor: aansturing team, bewaakt KPI\'s, escalatiepunt', 'Senior Agents: behandelen complexe cases, ondersteunen junior agents', 'Customer Service Agents (jij!): dagelijkse klantvragen via alle kanalen', 'Backoffice/Specialist: technische of juridische kwesties'],
+        tip: 'Twijfel je of iets buiten jouw bevoegdheid valt? Bespreek het dan met een senior agent voordat je actie onderneemt.'
+      },
+      {
+        title: 'Werken volgens SLA',
+        intro: 'SLA staat voor Service Level Agreement. Dit zijn de afgesproken responstijden waarbinnen we klanten moeten helpen. Het naleven van SLA\'s is direct van invloed op klanttevredenheid en de reputatie van AP Onderdelen.',
+        points: ['E-mail: beantwoorden binnen 24 uur (kantooruren: ma-vr 9:00-17:00)', 'Chat: reageren binnen het beschikbare chatblokje — directe respons verwacht', 'Telefoon: opnemen binnen 30 seconden', 'Urgente klachten: behandelen met hoogste prioriteit'],
+        tip: 'SLA-prioriteit tip: Werk altijd eerst aan tickets met de kortste resterende SLA-tijd. Sorteer je ticketwachtrij op "oudste eerst" om dit te bewaken.'
+      },
+      {
+        title: 'Prioriteiten Stellen – Wat Eerst?',
+        intro: 'Niet alle klantvragen zijn even urgent. Door de juiste prioriteiten te stellen werk je efficiënter en zorg je dat de meest kritieke problemen als eerste worden opgelost.',
+        points: ['Prioriteit 1: Urgente klantproblemen (klant boos, levering al meerdere dagen vertraagd)', 'Prioriteit 2: Cases die de SLA bijna overschrijden', 'Prioriteit 3: Klachten (hogere impact dan gewone vragen)', 'Prioriteit 4: Nieuwe binnenkomende vragen', 'Prioriteit 5: Administratieve taken en documentatie'],
+        tip: 'Als je niet weet wat prioriteit heeft, vraag dan aan je supervisor. Het is beter even te vragen dan de verkeerde keuze te maken.'
+      },
+      {
+        title: 'Escalatieproces – Wanneer en Hoe',
+        intro: 'Escalatie is geen teken van zwakte — het is een professionele keuze om de klant de beste hulp te bieden. Weet wanneer je moet escaleren en zorg altijd voor een volledige overdracht.',
+        points: ['Wanneer escaleren: probleem te complex, klant ontevreden, technisch/financieel/juridisch', 'Stap 1: Analyseer het probleem grondig', 'Stap 2: Probeer zelf een oplossing — raadpleeg kennisbank', 'Stap 3: Overleg met senior agent', 'Stap 4: Escaleer naar supervisor of manager', 'Stap 5: Indien nodig naar andere afdeling (magazijn, leverancier, IT)'],
+        tip: 'Essentieel bij escalatie: noteer in Zendesk WAT het probleem is, WAT je al geprobeerd hebt, en wat de VOLGENDE STAP is. Zo hoeft je collega niet opnieuw te starten.'
+      },
+      {
+        title: 'Interne Communicatie Afspraken',
+        intro: 'Goede interne communicatie voorkomt misverstanden, dubbel werk en frustraties. Bij AP Onderdelen gelden duidelijke afspraken over hoe we intern communiceren — zowel via Zendesk als via andere kanalen.',
+        points: ['Altijd duidelijke en volledige ticket notities schrijven in Zendesk', 'Geen belangrijke klantinformatie via privéchat of WhatsApp', 'Respectvolle en professionele communicatie met alle collega\'s', 'Updates over lopende cases delen met het team tijdens de dagstart', 'Structuur interne notitie: Probleem → Actie → Status → Volgende stap'],
+        tip: 'Stelregel: schrijf elke notitie alsof een collega die het morgen leest, precies moet weten wat er speelt zonder jou te hoeven vragen.'
+      },
+      {
+        title: 'Kwaliteit – Wat Verstaan Wij Eronder?',
+        intro: 'Kwaliteit in de klantenservice gaat verder dan het beantwoorden van vragen. Het gaat om de totale ervaring van de klant — van de snelheid van de eerste reactie tot de volledigheid van de oplossing en de toon waarop gecommuniceerd wordt.',
+        points: ['Juistheid: informatie die je geeft moet 100% correct zijn — verifieer altijd in Yuki', 'Snelheid: reageer binnen SLA en streef naar zo snel mogelijk', 'Volledigheid: beantwoord de volledige vraag, niet slechts een deel ervan', 'Professionaliteit: altijd beleefd, vriendelijk en correct taalgebruik', 'Oplossingsgericht: focus op de oplossing, niet op het probleem of de schuld'],
+        tip: 'Kwaliteitscheck: Lees je antwoord altijd één keer door voordat je verstuurt. Stel jezelf de vraag: "Als ik de klant was, zou ik hiervan tevreden zijn?"'
+      },
+      {
+        title: 'Tone of Voice – Hoe Je Communiceert',
+        intro: 'Tone of voice beschrijft de toon en stijl waarmee we communiceren. Bij AP Onderdelen willen we een consistente, professionele en warme toon aanhouden — in alle kanalen, voor alle klanten.',
+        points: ['✅ Vriendelijk: maak klanten welkom, gebruik hun naam', '✅ Professioneel: correct taalgebruik, geen spelfouten, nette opmaak', '✅ Begripvol: toon empathie, erken de situatie van de klant', '✅ Duidelijk: korte zinnen, eenvoudige taal, geen jargon', '❌ NOOIT: "Dat is niet ons probleem." of "U had dat zelf moeten controleren."'],
+        tip: 'Klantgerichte zinnen: "Ik begrijp uw situatie en help u graag dit op te lossen." / "Ik ga dit direct voor u uitzoeken." / "Bedankt voor uw geduld." / "Ik help u graag verder."'
+      },
+    ],
+    quiz: [
+      { q: 'Wat is het doel van de dagstart?', opts: ['Een lang overleg houden over alle problemen', 'Het team voorbereiden op de dag: prioriteiten, updates en taakverdeling', 'Klantenklachten bespreken', 'Alleen de agenda doornemen'], ans: 1 },
+      { q: 'Wat is de SLA voor het beantwoorden van e-mails bij AP Onderdelen?', opts: ['Binnen 1 uur', 'Binnen 48 uur', 'Binnen 24 uur (kantooruren)', 'Binnen 72 uur'], ans: 2 },
+      { q: 'Welke klantcase heeft de HOOGSTE prioriteit?', opts: ['Een administratieve vraag over een factuur', 'Een nieuwe vraag die net is binnengekomen', 'Een urgente klacht waarbij levering al meerdere dagen vertraagd is', 'Een verzoek voor productinformatie'], ans: 2 },
+      { q: 'Wat is de EERSTE stap in het escalatieproces?', opts: ['Direct doorverbinden met de manager', 'Zelf het probleem analyseren en proberen op te lossen', 'De klant vragen geduld te hebben', 'Het ticket sluiten en een nieuw aanmaken'], ans: 1 },
+      { q: 'Welke van de volgende zinnen past bij de tone of voice van AP Onderdelen?', opts: ['"Dat is niet ons probleem."', '"U had dat zelf moeten controleren."', '"Ik begrijp uw situatie en help u graag dit op te lossen."', '"Wij kunnen hier niets aan doen."'], ans: 2 },
+      { q: 'Hoe schrijf je een goede interne notitie?', opts: ['Probleem → Actie → Status → Volgende stap', 'Alleen de naam van de klant vermelden', 'Een korte samenvatting zonder details', 'De volledige e-mail van de klant kopiëren'], ans: 0 },
+      { q: 'Wat betekent SLA?', opts: ['Service Levering Afdeling', 'Systeem Level Agreement', 'Service Level Agreement', 'Standaard Levering Afspraak'], ans: 2 },
+      { q: 'Welk kwaliteitselement houdt in dat je de vraag van de klant VOLLEDIG beantwoordt?', opts: ['Juistheid', 'Snelheid', 'Volledigheid', 'Professionaliteit'], ans: 2 },
+    ]
+  },
+  {
+    id: 'totaalquiz',
+    title: 'Totaalquiz – Alle 3 Dagen',
+    dayLabel: 'BONUS',
+    icon: '🏆',
+    iconBg: '#F0E6FF',
+    desc: 'Test je kennis van alle drie trainingsdagen: organisatiestructuur, Zendesk, SLA, escalaties en communicatie.',
+    quizTopics: ['Dag 1','Dag 2','Dag 3','Klantenservice','Zendesk','SLA'],
+    slides: [
+      {
+        title: 'Totaalquiz – Klaar voor de Uitdaging?',
+        intro: 'Deze quiz combineert kennis van alle drie trainingsdagen. Je wordt getest op organisatiestructuur, Zendesk gebruik, communicatieskills, SLA, escalaties en meer. Er zijn 20 vragen. Succes!',
+        points: ['Dag 1: Organisatie, missie, visie, kernwaarden en KPI\'s', 'Dag 2: Zendesk, ticketstatussen, chat, mail en telefoon', 'Dag 3: Dagstart, SLA, escalaties, kwaliteit en tone of voice', 'Drempel voor voldoende: 70% of meer correct'],
+        tip: 'Neem je tijd. Lees elke vraag goed door. Je kunt de quiz opnieuw maken als je een hogere score wilt bereiken.'
+      }
+    ],
+    quiz: [
+      // Dag 1 vragen
+      { q: 'Wie zijn de eigenaren en oprichters van AP Onderdelen?', opts: ['Bram en Leandro', 'Dirk en Pepijn', 'Samantha en Noa', 'Manolito en Gaitrie'], ans: 1 },
+      { q: 'Wat is de klanttevredenheidsdoelstelling bij AP Onderdelen?', opts: ['Minimaal 70%', 'Minimaal 80%', 'Minimaal 90%', 'Minimaal 95%'], ans: 2 },
+      { q: 'Wat zijn de vier kernwaarden van AP Onderdelen?', opts: ['Snelheid, prijs, groei, winst', 'Klantgericht, oplossingsgericht, samenwerking, continue verbetering', 'Efficiëntie, discipline, autonomie, controle', 'Kwaliteit, kwantiteit, kosten, kansen'], ans: 1 },
+      { q: 'Wat is First Contact Resolution (FCR)?', opts: ['Een klantprobleem oplossen in het eerste contactmoment', 'De eerste ticket van de dag behandelen', 'Elk ticket in één uur oplossen', 'Direct doorverbinden met management'], ans: 0 },
+      { q: 'Welk systeem gebruik je voor interne bestellings- en klantgegevens?', opts: ['Zendesk', 'Yuki', 'Microsoft Teams', 'SAP'], ans: 1 },
+      // Dag 2 vragen
+      { q: 'Welke ticketstatus gebruik je als je wacht op de klant voor meer informatie?', opts: ['Open', 'In afwachting (Pending)', 'Geparkeerd', 'Nieuw'], ans: 1 },
+      { q: 'Welke ticketstatus gebruik je als je wacht op het magazijn?', opts: ['Open', 'In afwachting (Pending)', 'Geparkeerd', 'Opgelost'], ans: 2 },
+      { q: 'Wie kan interne notities in Zendesk zien?', opts: ['Iedereen, inclusief klanten', 'Alleen managers', 'Alleen medewerkers, niet de klant', 'Alleen Leandro'], ans: 2 },
+      { q: 'Wat is de correcte structuur voor een professionele e-mail?', opts: ['Antwoord → Afsluiting', 'Begroeting → Antwoord → Extra info → Afsluiting', 'Probleem → Oplossing', 'Naam klant → Ticketnummer → Status'], ans: 1 },
+      { q: 'Wat doe je ALTIJD na een telefoongesprek?', opts: ['Niets, het gesprek is klaar', 'Samenvatting als interne notitie in Zendesk toevoegen', 'Het ticket direct sluiten', 'Een e-mail sturen naar de klant'], ans: 1 },
+      { q: 'Welke fout leidt er direct toe dat een collega niet weet wat er al is gedaan?', opts: ['Te snel antwoorden', 'Geen interne notities schrijven', 'Te formeel schrijven', 'Twee tabs hebben in Zendesk'], ans: 1 },
+      { q: 'Wat is het eerste dat je doet als je een klantvraag ontvangt in Zendesk?', opts: ['Direct antwoorden', 'Zoeken of er al een ticket bestaat voor deze klant', 'Het ticket sluiten', 'De supervisor bellen'], ans: 1 },
+      // Dag 3 vragen
+      { q: 'Hoe lang duurt een goede dagstart bij AP Onderdelen?', opts: ['30-60 minuten', '5 minuten', '10-15 minuten', '1 uur'], ans: 2 },
+      { q: 'Wat is de SLA voor het beantwoorden van e-mails?', opts: ['Binnen 1 uur', 'Binnen 48 uur', 'Binnen 24 uur (kantooruren)', 'Binnen 6 uur'], ans: 2 },
+      { q: 'Welke ticket heeft de HOOGSTE prioriteit?', opts: ['Nieuwe informatievraag', 'Ticket dat de SLA bijna overschrijdt', 'Administratieve vraag', 'Productinformatieverzoek'], ans: 1 },
+      { q: 'Welke zin past NIET bij de tone of voice van AP Onderdelen?', opts: ['"Bedankt voor uw geduld."', '"Ik help u graag verder."', '"Dat is niet ons probleem."', '"Ik ga dit direct voor u uitzoeken."'], ans: 2 },
+      { q: 'Wat staat SLA voor?', opts: ['Standaard Levering Afspraak', 'Service Level Agreement', 'Systeem Logging Actie', 'Service Levering Afdeling'], ans: 1 },
+      { q: 'Wat is de EERSTE stap bij het escalatieproces?', opts: ['Direct de manager bellen', 'Het ticket sluiten', 'Zelf het probleem analyseren en proberen op te lossen', 'De klant vragen te wachten'], ans: 2 },
+      { q: 'Welk kwaliteitselement houdt in dat je de vraag VOLLEDIG beantwoordt?', opts: ['Juistheid', 'Snelheid', 'Volledigheid', 'Professionaliteit'], ans: 2 },
+      { q: 'Wat noteer je in een interne notitie bij escalatie?', opts: ['Alleen de naam van de klant', 'Probleem → Actie ondernomen → Status → Volgende stap', 'Alleen het ticketnummer', 'Niets, dat doet de supervisor'], ans: 1 },
+    ]
+  },
+  {
+    id: 'retoertje',
+    title: 'Retoertje.nl – Klachten & Retouren',
+    dayLabel: 'REFRESH',
+    icon: '🔄',
+    iconBg: '#E1F5EE',
+    desc: 'Refresher over klachtafhandeling, retourbeleid en compensatierichtlijnen specifiek voor Retoertje.nl.',
+    quizTopics: ['Verzending','Schade','Retouren','Compensatie','Beleid','Notities'],
+    slides: [
+      {
+        title: 'Retoertje.nl – Wat maakt het uniek?',
+        intro: 'Retoertje.nl verkoopt producten in beperkte oplage, vaak slechts enkele stuks. Dit heeft grote gevolgen voor hoe je klachten en problemen afhandelt: herverzending of onderdelen nasturen is vrijwel nooit mogelijk.',
+        points: ['Producten zijn uniek — geen vervangende voorraad','Altijd controleren bij Verzendlabels vóór actie','Altijd noteren in de order wat je hebt gecontroleerd','Overleg bij twijfel altijd met de teamleider'],
+        tip: 'Stelregel: controleer eerst, dan beslissen. Nooit direct crediteren zonder de pickt-status te checken.'
+      },
+      {
+        title: 'Situatie 1 & 2 – Verzendproblemen',
+        intro: 'Als een klant aangeeft dat een pakket verzonden is maar niet ontvangen, of als een order gedeeltelijk is aangekomen, volg je altijd hetzelfde stappenplan.',
+        points: ['Controleer bij Verzendlabels of het product "gepickt" is','Gepickt = verstuurd | Niet gepickt = niet verzonden','Niet gepickt? → Crediteer en noteer in de order','Notitie: "Label aangemaakt maar niet gepickt – gecrediteerd"','Bij deellevering: controleer elk missend artikel apart'],
+        tip: 'Magazijn meldt dit vaak niet vooraf. Een label aanmaken ≠ verzenden.'
+      },
+      {
+        title: 'Situatie 3 – Schade of missende onderdelen',
+        intro: 'Klant meldt meer schade dan vermeld, of een ontbrekend onderdeel? Volg altijd dit proces voordat je een beslissing neemt.',
+        points: ['Vraag altijd foto\'s op van het product en de schade','Nog bruikbaar → bied passende compensatie aan','Niet bruikbaar → crediteer het volledige bedrag','Klant hoeft het niet terug te sturen als het onbruikbaar is','Dien ALTIJD een schadeclaim in bij de koerierdienst'],
+        tip: 'Claim bij de koerier is verplicht, ook als je al gecompenseerd hebt.'
+      },
+      {
+        title: 'Situatie 4 & 5 – Pickfout & Retour niet naar wens',
+        intro: 'Bij een verkeerd geleverd artikel of een retour zonder defect gelden duidelijke regels die afwijken van de standaard procedure.',
+        points: ['Pickfout: retour op onze kosten laten ophalen','Check bij Guido of het magazijn of juist artikel beschikbaar is','Niet beschikbaar → crediteer de order','Retour "niet naar wens": kosten zijn voor de klant','Gebruik macro "Retoer" om dit uit te leggen'],
+        tip: 'Vermeld altijd in de ordernotitie: "Verkeerd artikel geleverd – retour op onze kosten, gecrediteerd."'
+      },
+      {
+        title: 'Compensatietabel – Richtlijnen',
+        intro: 'De compensatietabel is een richtlijn, geen vaste regel. Gebruik hem als houvast voor eerlijke en consistente compensaties. Het uitgangspunt is altijd: klant behoudt het product tegen een aangepaste prijs.',
+        points: ['Handleiding ontbreekt: 5–10%','Montagepakket ontbreekt: 10–15%','Niet-essentieel onderdeel ontbreekt: 10–20%','Meer krassen/deuken dan gemeld: 15–25%','Essentieel onderdeel ontbreekt (wiel, kabel): 30–50%','Zware schade, kleine kans behoud: 60–80%'],
+        tip: 'Bij kortingen vanaf 25%: altijd vermelden dat dit een uitzonderlijke tegemoetkoming is.'
+      },
+      {
+        title: 'Stappenplan klachtafhandeling',
+        intro: 'Elk klantcontact met een klacht of onvrede doorloop je altijd via dit stappenplan, ongeacht de situatie.',
+        points: ['Stap 1: Bepaal de reden van de klacht (situatie 1 t/m 4)','Stap 2: Bied compensatie aan indien schade niet vermeld stond','Stap 3: Klant niet akkoord → eenmalig hogere korting aanbieden','Stap 4: Alsnog niet akkoord → product mag worden afgevoerd','Stap 5: Registreer het klantcontact in het klachtenspreadsheet','Noteer altijd in de order: wat gecontroleerd, wat besloten'],
+        tip: 'Retour is NIET altijd nodig. Als klant het product wil afvoeren, hoeven wij het niet terug.'
+      }
+    ],
+    quiz: [
+      { q: 'Wat is het eerste dat je controleert als een klant meldt dat zijn pakket "verzonden" is maar de koerier het niet heeft gescand?', opts: ['Direct annuleren en crediteren','Controleren bij Verzendlabels of het product gepickt is','De klant vragen het opnieuw te bestellen','Een schadeclaim indienen bij de koerier'], ans: 1, exp: 'Altijd eerst bij Verzendlabels controleren of er "gepickt" staat. Pas daarna bepaal je de vervolgstap.' },
+      { q: 'Wat betekent het als er bij Verzendlabels GEEN "gepickt" staat?', opts: ['Het pakket is onderweg maar nog niet gescand','Het product is niet verzonden','Er is een transportfout opgetreden','De order is automatisch gecrediteerd'], ans: 1, exp: 'Geen gepickt = niet verzonden. Je mag ervan uitgaan dat het product niet meer op voorraad is.' },
+      { q: 'Welke notitie zet je in de order als een label aangemaakt was maar het product niet gepickt is?', opts: ['Klant geïnformeerd, herbestelling volgt','Label aangemaakt maar niet gepickt – product niet verstuurd, gecrediteerd','Transportschade gemeld bij vervoerder','Product retour ontvangen, gecrediteerd'], ans: 1, exp: 'Deze exacte notitie zorgt voor een duidelijk spoor in de order.' },
+      { q: 'Retoertje.nl verkoopt producten in beperkte oplage. Wat betekent dit praktisch?', opts: ['Klanten krijgen altijd een vervangend product','Herverzending of onderdelen nasturen is meestal niet mogelijk','Kortingen zijn standaard niet toegestaan','Klanten moeten altijd zelf betalen voor retour'], ans: 1, exp: 'Retoertje-artikelen zijn vaak uniek, dus alternatieven zijn zelden beschikbaar.' },
+      { q: 'Een klant heeft 3 artikelen besteld en 2 ontvangen. Wat is de eerste stap?', opts: ['Wacht tot de klant zelf terugkomt','Controleer of het missende artikel gepickt is bij Verzendlabels','Stuur direct een vervangend artikel','Dien een schadeclaim in bij de koerier'], ans: 1, exp: 'Eerst controleren of het artikel gepickt is. Is dat niet zo, dan crediteer je het missende product.' },
+      { q: 'Wat is altijd verplicht bij een klacht over een beschadigd product?', opts: ['Klant verplichten het product te retourneren','Foto\'s opvragen van het product en de schade','Meteen het volledige bedrag terugstorten','Contact opnemen met Guido'], ans: 1, exp: 'Foto\'s zijn altijd vereist zodat je de schade kunt beoordelen en een schadeclaim kunt indienen.' },
+      { q: 'Een klant meldt schade. Het product is nog bruikbaar. Wat bied je aan?', opts: ['Volledige creditering','Passende compensatie afhankelijk van de schade','Gratis retourlabel','Nieuw product sturen'], ans: 1, exp: 'Als het product nog bruikbaar is, bied je een passende compensatie aan.' },
+      { q: 'Wanneer hoeft de klant het beschadigde artikel NIET terug te sturen?', opts: ['Altijd, retourneren is verplicht','Als het product niet meer bruikbaar is','Als de schade kleiner is dan 10%','Als de klant buiten Nederland woont'], ans: 1, exp: 'Is het product niet bruikbaar of te verkopen, dan hoeft de klant het niet terug te sturen.' },
+      { q: 'Wat doe je ALTIJD bij transportschade, ongeacht de compensatie?', opts: ['Niets, dit is standaard','Een schadeclaim indienen bij de koerierdienst','De order opnieuw aanmaken','Guido inlichten'], ans: 1, exp: 'Schadeclaim bij de koerier is altijd verplicht, ongeacht andere acties richting de klant.' },
+      { q: 'Een klant heeft een verkeerd artikel ontvangen. Wat is de eerste stap?', opts: ['Direct crediteren','Laat de klant het artikel retour sturen op onze kosten','Vraag de klant het verschil bij te betalen','Stuur een nieuw artikel zonder retour af te wachten'], ans: 1, exp: 'Bij een pickfout laat je het verkeerde artikel kosteloos ophalen.' },
+      { q: 'Bij een verkeerd geleverd artikel: waar controleer je of het juiste artikel nog aanwezig is?', opts: ['Bij de leverancier','Bij Guido of het magazijn','In het ticketsysteem','Bij de koerier'], ans: 1, exp: 'Je controleert bij Guido of het magazijn of het juiste artikel eventueel nog beschikbaar is.' },
+      { q: 'Wat zijn de retourkosten als een klant een artikel wil retourneren dat gewoon niet naar wens is?', opts: ['Gratis, altijd op onze kosten','Voor rekening van de klant','50/50 gedeeld','Afhankelijk van het aankoopbedrag'], ans: 1, exp: 'Bij retour "niet naar wens" zijn de kosten voor de klant. Dit valt onder het standaard herroepingsrecht.' },
+      { q: 'Welke macro gebruik je om de retourprocedure uit te leggen aan een klant?', opts: ['Terugsturen','Retoer','Annulering','Klacht'], ans: 1, exp: 'De macro heet "Retoer" — let op de specifieke spelling.' },
+      { q: 'Wat is het eerste dat je doet bij elke klacht bij Retoertje.nl?', opts: ['Meteen compensatie aanbieden','Bepalen wat de reden van de klacht is','De schadeclaim invullen','De klant om meer foto\'s vragen'], ans: 1, exp: 'Stap 1 is altijd: bepaal de situatie/reden van de klacht voordat je actie onderneemt.' },
+      { q: 'Het product komt overeen met de advertentie maar de klant had iets anders verwacht. Welke situatie is dit?', opts: ['Pickfout','Transportschade','Product conform advertentie, niet naar verwachting','Ontbrekend onderdeel'], ans: 2, exp: 'Dit valt onder situatie 1: herroepingsrecht. De klant mag retourneren op eigen kosten.' },
+      { q: 'Een klant accepteert de aangeboden compensatie niet. Wat bied je daarna aan?', opts: ['Meteen volledig crediteren','Nog één keer een hogere compensatie aanbieden','De klant doorverbinden met de manager','Niets meer, de zaak is gesloten'], ans: 1, exp: 'Eerst nog één keer een hogere korting aanbieden. Pas daarna crediteer je volledig.' },
+      { q: 'Een klant wil het product absoluut niet houden, ook niet tegen korting. Wat doe je?', opts: ['Insisteren op retourontvangst','Aangeven dat het product afgevoerd mag worden — retour is niet nodig','Het product laten ophalen op onze kosten','De order blokkeren'], ans: 1, exp: 'Als een klant direct aangeeft geen korting te willen, hoeven wij het product niet retour te krijgen.' },
+      { q: 'Waar registreer je signalen en klachten van klanten over Retoertje.nl?', opts: ['In de ordernotities in Zendesk','In het gedeelde Google Spreadsheet','In een e-mail aan de teamleider','In het ticketsysteem als interne notitie'], ans: 1, exp: 'Alle klachten en signalen worden geregistreerd in het gedeelde Google Spreadsheet.' },
+      { q: 'Hoeveel korting is richtlijn als een handleiding ontbreekt?', opts: ['0–5%','5–10%','15–25%','30–50%'], ans: 1, exp: 'Een ontbrekende handleiding levert een aanbevolen korting van 5–10% op.' },
+      { q: 'Wat is de aanbevolen korting als een essentieel onderdeel ontbreekt (bijv. wiel of stroomkabel)?', opts: ['10–20%','20–30%','30–50%','60–80%'], ans: 2, exp: 'Een ontbrekend essentieel onderdeel geeft recht op 30–50% korting als richtlijn.' },
+      { q: 'Wanneer mag je bij producten van eigen import (bijv. China) een ander traject volgen?', opts: ['Nooit, altijd standaardprocedure','Als een onderdeel mogelijk nog nageleverd kan worden','Alleen bij nieuwe klanten','Als het product onder de €50 kost'], ans: 1, exp: 'Bij eigen import kan worden nagekeken of een onderdeel nog nageleverd kan worden.' },
+      { q: 'Hoe lang heb je maximaal de tijd om een klacht over transportschade met de klant af te handelen?', opts: ['2 werkdagen','5 werkdagen','10 werkdagen','Geen termijn'], ans: 1, exp: 'De richtlijn is: handel de klacht altijd uiterlijk binnen 5 werkdagen met de klant af.' },
+      { q: 'Wat is het uitgangspunt bij schade of een probleemmelding?', opts: ['Product altijd retour laten sturen','Klant behoudt het product tegen aangepaste prijs','Altijd volledig crediteren','Wachten op uitkomst schadeclaim'], ans: 1, exp: 'Het uitgangspunt is altijd dat de klant het product behoudt tegen een aangepaste prijs.' },
+      { q: 'Bij hogere kortingen (vanaf 25%): wat communiceer je extra naar de klant?', opts: ['Niets, gewoon de korting doorgeven','Dat dit een uitzonderlijke tegemoetkoming is','Dat de korting maar één keer geldig is','Dat ze de korting schriftelijk moeten bevestigen'], ans: 1, exp: 'Geef aan dat dit een uitzonderlijke tegemoetkoming is, zodat de waardeperceptie hoog blijft.' },
+      { q: 'Welke informatie vermeld je ALTIJD in een ordernotitie?', opts: ['Naam van de agent die belde','Wat je hebt gecontroleerd en welke beslissing je hebt genomen','Het telefoonnummer van de klant','De verzekerde waarde van het pakket'], ans: 1, exp: 'Altijd noteren: wat heb je gecontroleerd én wat heb je besloten.' },
+      { q: 'Mag compensatie worden aangeboden als het probleem al op de productpagina vermeld stond?', opts: ['Ja, altijd','Nee, compensatie is alleen nodig als het probleem NIET vermeld stond','Ja, maar alleen bij vaste klanten','Nee, tenzij de teamleider het goedkeurt'], ans: 1, exp: 'Compensatie is alleen nodig als het probleem niet op de productpagina vermeld stond.' },
+      { q: 'Welk label staat er bij Verzendlabels als een product WEL verzonden is?', opts: ['Verstuurd','Gescand','Gepickt','Bevestigd'], ans: 2, exp: 'Het label "gepickt" betekent dat het product daadwerkelijk verzonden is.' },
+      { q: 'Klant meldt dat de helft van de onderdelen ontbreekt maar wil het eventueel zelf oplossen. Welke korting is richtlijn?', opts: ['10–20%','20–30%','40–60%','60–80%'], ans: 2, exp: 'De helft van de onderdelen ontbreekt: aanbevolen korting is 40–60%.' },
+      { q: 'Wat doe je bij een klacht als er sprake is van transportschade maar de klant al gecompenseerd is?', opts: ['Geen schadeclaim meer nodig','Toch altijd een schadeclaim indienen bij de koerier','Alleen claim indienen als de schade boven €100 is','Overleggen met de teamleider of claim nodig is'], ans: 1, exp: 'Schadeclaim bij de koerier is altijd verplicht, ongeacht of je al gecompenseerd hebt.' },
+      { q: 'Wanneer schakel je de teamleider in bij Retoertje.nl klachten?', opts: ['Nooit, alles staat in de kennisbank','Altijd bij elke order','Bij twijfel over de juiste actie','Alleen bij bedragen boven €500'], ans: 2, exp: 'De richtlijn is: overleg bij twijfel altijd met de teamleider.' }
+    ]
+  }
+];
+
+let quizResults = [];
+let currentUser = null;
+let currentModule = null;
+let currentPage = null;
+
+// QUIZ STATE
+let quizState = { questions:[], idx:0, score:0, answered:false };
+
+// ═══════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════
+function doLogin() {
+  const u = document.getElementById('login-username').value.trim().toLowerCase();
+  const p = document.getElementById('login-password').value;
+  const user = USERS.find(x => x.username === u && x.password === p);
+  if (!user) {
+    document.getElementById('login-error').style.display = 'block';
+    return;
+  }
+  document.getElementById('login-error').style.display = 'none';
+  currentUser = user;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-shell').classList.add('visible');
+  buildSidebar();
+  if (user.role === 'admin') {
+    navigateTo('dash-admin');
+  } else {
+    navigateTo('dash-agent');
+  }
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('app-shell').classList.remove('visible');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+}
+
+// ═══════════════════════════════════════════════
+//  SIDEBAR
+// ═══════════════════════════════════════════════
+function buildSidebar() {
+  const nav = document.getElementById('sidebar-nav');
+  const isAdmin = currentUser.role === 'admin';
+  const initials = currentUser.name.split(' ').map(w=>w[0]).join('').toUpperCase().substring(0,2);
+  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('sidebar-avatar').style.background = currentUser.color || 'var(--green)';
+  document.getElementById('sidebar-uname').textContent = currentUser.name;
+  document.getElementById('sidebar-urole').textContent = isAdmin ? 'Beheerder' : 'Agent · ' + (currentUser.location === 'SU' ? 'Suriname' : 'Nederland');
+
+  if (isAdmin) {
+    nav.innerHTML = `
+      <div class="nav-section">Beheer</div>
+      <button class="nav-item active" onclick="navigateTo('dash-admin')"><span class="nav-icon">📊</span> Dashboard</button>
+      <button class="nav-item" onclick="navigateTo('admin-agents')"><span class="nav-icon">👥</span> Agents</button>
+      <button class="nav-item" onclick="navigateTo('admin-modules')"><span class="nav-icon">📚</span> Modules</button>
+      <button class="nav-item" onclick="navigateTo('admin-results')"><span class="nav-icon">📋</span> Quizresultaten</button>
+      <div class="nav-section">Training</div>
+      <button class="nav-item" onclick="navigateTo('agent-modules')"><span class="nav-icon">🎓</span> Modules bekijken</button>
+    `;
+  } else {
+    nav.innerHTML = `
+      <div class="nav-section">Training</div>
+      <button class="nav-item active" onclick="navigateTo('dash-agent')"><span class="nav-icon">🏠</span> Mijn Dashboard</button>
+      <button class="nav-item" onclick="navigateTo('agent-modules')"><span class="nav-icon">📚</span> Modules</button>
+      <button class="nav-item" onclick="navigateTo('agent-results')"><span class="nav-icon">📋</span> Mijn Resultaten</button>
+    `;
+  }
+}
+
+function setActiveNav(page) {
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('onclick') && el.getAttribute('onclick').includes(page));
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════
+function navigateTo(page, ...args) {
+  currentPage = page;
+  setActiveNav(page);
+  const content = document.getElementById('main-content');
+  const titleEl = document.getElementById('page-title');
+  const subEl = document.getElementById('page-sub');
+  const actionsEl = document.getElementById('topbar-actions');
+  actionsEl.innerHTML = '';
+
+  switch(page) {
+    case 'dash-admin':
+      titleEl.textContent = 'Dashboard';
+      subEl.textContent = 'Welkom terug, ' + currentUser.name;
+      renderAdminDashboard(content);
+      break;
+    case 'admin-agents':
+      titleEl.textContent = 'Agents';
+      subEl.textContent = 'Beheer agents en accounts';
+      actionsEl.innerHTML = `<button class="btn green-btn" onclick="openModal('modal-add-agent')">+ Agent toevoegen</button>`;
+      renderAgentsPage(content);
+      break;
+    case 'admin-modules':
+      titleEl.textContent = 'Modules';
+      subEl.textContent = 'Bekijk en beheer trainingsmodules';
+      actionsEl.innerHTML = `<button class="btn green-btn" onclick="openModal('modal-add-module')">+ Module toevoegen</button>`;
+      renderAdminModulesPage(content);
+      break;
+    case 'admin-results':
+      titleEl.textContent = 'Quizresultaten';
+      subEl.textContent = 'Overzicht van alle resultaten per agent';
+      renderAdminResults(content);
+      break;
+    case 'agent-modules':
+      titleEl.textContent = 'Trainingsmodules';
+      subEl.textContent = 'Selecteer een module om te starten';
+      renderAgentModules(content);
+      break;
+    case 'dash-agent':
+      titleEl.textContent = 'Mijn Dashboard';
+      subEl.textContent = 'Welkom, ' + currentUser.name + '!';
+      renderAgentDashboard(content);
+      break;
+    case 'agent-results':
+      titleEl.textContent = 'Mijn Resultaten';
+      subEl.textContent = 'Jouw quizscores per module';
+      renderMyResults(content);
+      break;
+    case 'learn':
+      const mod = args[0];
+      currentModule = mod;
+      titleEl.textContent = mod.title;
+      subEl.textContent = mod.dayLabel + ' · ' + mod.slides.length + ' slides';
+      actionsEl.innerHTML = `<button class="btn" onclick="navigateTo('agent-modules')">← Terug</button>`;
+      renderLearnPage(content, mod, 0);
+      break;
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  ADMIN DASHBOARD
+// ═══════════════════════════════════════════════
+function renderAdminDashboard(c) {
+  const agents = USERS.filter(u=>u.role==='agent');
+  const totalCompletions = quizResults.length;
+  const avgScore = quizResults.length ? Math.round(quizResults.reduce((s,r)=>s+r.pct,0)/quizResults.length) : 0;
+
+  c.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num" id="stat-total-agents">${agents.length}</div><div class="stat-label">Agents totaal</div></div>
+      <div class="stat-card"><div class="stat-num">${MODULES.length}</div><div class="stat-label">Modules</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-completions">${totalCompletions}</div><div class="stat-label">Quiz voltooiingen</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-avg-score">${avgScore ? avgScore + '%' : '–'}</div><div class="stat-label">Gemiddelde score</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="card">
+        <div class="section-head">📊 Voortgang per agent</div>
+        <div id="admin-progress-list"></div>
+      </div>
+      <div class="card">
+        <div class="section-head">🕐 Recente activiteit</div>
+        <div id="activity-feed"><p class="text-sm text-muted">Nog geen activiteit.</p></div>
+      </div>
+    </div>
+  `;
+  renderAdminProgressList();
+}
+
+function renderAdminProgressList() {
+  const el = document.getElementById('admin-progress-list');
+  if (!el) return;
+  const agents = USERS.filter(u=>u.role==='agent');
+  if (!agents.length) { el.innerHTML = '<p class="text-sm text-muted">Geen agents.</p>'; return; }
+  el.innerHTML = agents.map(a => {
+    const done = MODULES.filter(m => a.scores && a.scores[m.id] !== undefined).length;
+    const pct = Math.round((done/MODULES.length)*100);
+    const initials = a.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div class="avatar" style="background:${a.color};width:32px;height:32px;font-size:11px;">${initials}</div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;">${a.name} <span class="badge gray">${a.location}</span></div>
+        <div class="progress-bar mt-4"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);white-space:nowrap;">${done}/${MODULES.length} modules</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  ADMIN – AGENTS
+// ═══════════════════════════════════════════════
+function renderAgentsPage(c) {
+  const agents = USERS.filter(u=>u.role==='agent');
+  c.innerHTML = `
+    <div class="card">
+      <table class="agent-table">
+        <thead><tr>
+          <th>Agent</th><th>Gebruikersnaam</th><th>Locatie</th><th>Voortgang</th><th>Acties</th>
+        </tr></thead>
+        <tbody id="agents-tbody"></tbody>
+      </table>
+    </div>
+  `;
+  renderAgentsTable();
+}
+
+function renderAgentsTable() {
+  const tbody = document.getElementById('agents-tbody');
+  if (!tbody) return;
+  const agents = USERS.filter(u=>u.role==='agent');
+  tbody.innerHTML = agents.map(a => {
+    const done = MODULES.filter(m => a.scores && a.scores[m.id] !== undefined).length;
+    const pct = Math.round((done/MODULES.length)*100);
+    const initials = a.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    const scores = MODULES.map(m => {
+      const s = a.scores && a.scores[m.id];
+      return s !== undefined ? `<span class="badge ${s>=70?'green':'amber'}">${m.dayLabel}: ${s}%</span>` : `<span class="badge gray">${m.dayLabel}: –</span>`;
+    }).join(' ');
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar" style="background:${a.color}">${initials}</div>
+        <div><div style="font-weight:600;">${a.name}</div><div style="font-size:11px;color:var(--text-muted);">ID: ${a.id}</div></div>
+      </div></td>
+      <td><span style="font-family:monospace;font-size:12px;background:var(--gray-100);padding:2px 8px;border-radius:4px;">${a.username}</span></td>
+      <td><span class="badge ${a.location==='NL'?'blue':'green'}">${a.location==='NL'?'Nederland':'Suriname'}</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="progress-bar" style="width:80px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <span style="font-size:12px;color:var(--text-muted);">${done}/${MODULES.length}</span>
+        </div>
+        <div style="margin-top:4px;">${scores}</div>
+      </td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm" onclick="openEditAgent('${a.id}')">✏️ Bewerken</button>
+          <button class="btn sm danger" onclick="deleteAgent('${a.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  ADMIN – MODULES
+// ═══════════════════════════════════════════════
+function renderAdminModulesPage(c) {
+  c.innerHTML = `<div class="module-grid" id="admin-module-grid"></div>`;
+  renderAdminModuleGrid();
+}
+
+function renderAdminModuleGrid() {
+  const el = document.getElementById('admin-module-grid');
+  if (!el) return;
+  el.innerHTML = MODULES.map(m => {
+    const completions = quizResults.filter(r=>r.module===m.title).length;
+    const avgScore = completions ? Math.round(quizResults.filter(r=>r.module===m.title).reduce((s,r)=>s+r.pct,0)/completions) : null;
+    return `<div class="module-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="module-icon" style="background:${m.iconBg}">${m.icon}</div>
+        <span class="badge blue">${m.dayLabel}</span>
+      </div>
+      <div>
+        <div class="module-title">${m.title}</div>
+        <div class="module-meta">${m.slides.length} slides · ${m.quiz ? m.quiz.length : 0} quizvragen</div>
+        <div class="module-meta mt-4">${completions} voltooiingen${avgScore!==null ? ' · Gem. ' + avgScore + '%' : ''}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${m.quizTopics.slice(0,3).map(t=>`<span class="badge gray">${t}</span>`).join('')}
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn sm green-btn" style="flex:1" onclick="previewModule('${m.id}')">👁️ Bekijken</button>
+        <button class="btn sm" onclick="openEditModule('${m.id}')">✏️ Bewerken</button>
+        <button class="btn sm danger" onclick="deleteModule('${m.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function previewModule(moduleId) {
+  const mod = MODULES.find(m=>m.id===moduleId);
+  if (mod) navigateTo('learn', mod);
+}
+
+// ═══════════════════════════════════════════════
+//  ADMIN – RESULTS
+// ═══════════════════════════════════════════════
+function renderAdminResults(c) {
+  if (!quizResults.length) {
+    c.innerHTML = `<div class="card" style="text-align:center;padding:40px;"><div style="font-size:40px;margin-bottom:12px;">📭</div><div style="font-weight:600;">Nog geen quizresultaten</div><div class="text-sm text-muted mt-8">Zodra agents quizzen voltooien, verschijnen de resultaten hier.</div></div>`;
+    return;
+  }
+  const agents = USERS.filter(u=>u.role==='agent');
+  c.innerHTML = `
+    <div class="card mb-24">
+      <div class="section-head">Alle quizresultaten</div>
+      <table class="agent-table">
+        <thead><tr><th>Agent</th><th>Module</th><th>Score</th><th>Percentage</th><th>Datum</th></tr></thead>
+        <tbody>${quizResults.slice().reverse().map(r=>`<tr>
+          <td><span style="font-weight:600;">${r.agent}</span></td>
+          <td>${r.module}</td>
+          <td>${r.score}/${r.total}</td>
+          <td><span class="badge ${r.pct>=70?'green':'amber'}">${r.pct}%</span></td>
+          <td class="text-sm text-muted">${r.date}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="section-head">Overzicht per agent</div>
+      <table class="agent-table">
+        <thead><tr><th>Agent</th>${MODULES.map(m=>`<th>${m.dayLabel}</th>`).join('')}</tr></thead>
+        <tbody>${agents.map(a=>`<tr>
+          <td><span style="font-weight:600;">${a.name}</span> <span class="badge gray">${a.location}</span></td>
+          ${MODULES.map(m=>{
+            const s = a.scores && a.scores[m.id];
+            return `<td>${s!==undefined?`<span class="badge ${s>=70?'green':'amber'}">${s}%</span>`:'<span class="text-muted">–</span>'}</td>`;
+          }).join('')}
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════
+//  AGENT DASHBOARD
+// ═══════════════════════════════════════════════
+function renderAgentDashboard(c) {
+  const done = MODULES.filter(m => currentUser.scores && currentUser.scores[m.id] !== undefined).length;
+  const pct = Math.round((done/MODULES.length)*100);
+
+  c.innerHTML = `
+    <div class="welcome-banner">
+      <h2>Welkom, ${currentUser.name}! 👋</h2>
+      <p>Je bent klaar voor dag ${done+1} van de training. Succes!</p>
+    </div>
+    <div class="my-progress-grid" id="my-progress-grid"></div>
+    <div class="card">
+      <div class="section-head">🚀 Snel starten</div>
+      <p class="text-sm text-muted mb-16">Ga direct aan de slag met je volgende module:</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;" id="quick-start-btns"></div>
+    </div>
+  `;
+
+  // Progress cards
+  const pg = document.getElementById('my-progress-grid');
+  pg.innerHTML = MODULES.map(m => {
+    const score = currentUser.scores && currentUser.scores[m.id];
+    const completed = score !== undefined;
+    return `<div class="progress-module-item">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div class="module-icon" style="background:${m.iconBg};width:36px;height:36px;font-size:16px;">${m.icon}</div>
+        <div>
+          <div class="pm-title">${m.title}</div>
+          <div class="pm-status">${completed ? '✅ Voltooid' : '⏳ Nog niet gedaan'}</div>
+        </div>
+      </div>
+      ${completed
+        ? `<div class="progress-bar"><div class="progress-fill" style="width:${score}%"></div></div>
+           <div class="text-sm text-muted mt-4">Score: <strong>${score}%</strong></div>`
+        : `<div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+           <div class="text-sm text-muted mt-4">Nog te starten</div>`
+      }
+    </div>`;
+  }).join('');
+
+  // Quick start buttons
+  const qs = document.getElementById('quick-start-btns');
+  const nextMod = MODULES.find(m => !currentUser.scores || currentUser.scores[m.id] === undefined);
+  if (nextMod) {
+    qs.innerHTML = `<button class="btn green-btn" onclick="navigateTo('learn', MODULES.find(m=>m.id==='${nextMod.id}'))">${nextMod.icon} ${nextMod.title} starten</button>`;
+  } else {
+    qs.innerHTML = `<div style="color:var(--green);font-weight:600;">🎉 Je hebt alle modules voltooid! Bekijk je resultaten.</div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  AGENT – MODULES
+// ═══════════════════════════════════════════════
+function renderAgentModules(c) {
+  c.innerHTML = `<div class="module-grid" id="agent-module-grid"></div>`;
+  MODULES.forEach((m, idx) => {
+    const score = currentUser.scores && currentUser.scores[m.id];
+    const completed = score !== undefined;
+    const card = document.createElement('div');
+    card.className = 'module-card';
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="module-icon" style="background:${m.iconBg}">${m.icon}</div>
+        <span class="badge ${completed?'green':'gray'}">${completed ? '✅ Gedaan' : m.dayLabel}</span>
+      </div>
+      <div>
+        <div class="module-title">${m.title}</div>
+        <div class="module-meta">${m.slides.length} slides · ${m.quiz ? m.quiz.length : 0} quizvragen</div>
+        ${completed ? `<div class="module-completed">Score: ${score}%</div>` : ''}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">${m.quizTopics.slice(0,3).map(t=>`<span class="badge gray">${t}</span>`).join('')}</div>
+      <button class="btn green-btn" style="width:100%;" onclick="navigateTo('learn', MODULES.find(x=>x.id==='${m.id}'))">${completed ? '🔄 Opnieuw doen' : '▶️ Starten'}</button>
+    `;
+    document.getElementById('agent-module-grid').appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  AGENT – MY RESULTS
+// ═══════════════════════════════════════════════
+function renderMyResults(c) {
+  if (c) {
+    const myResults = quizResults.filter(r=>r.agentId === currentUser.id);
+    c.innerHTML = `
+      <div class="card">
+        <div class="section-head">Jouw quizresultaten</div>
+        ${!myResults.length ? `<p class="text-sm text-muted">Je hebt nog geen quizzen voltooid.</p>` :
+        `<table class="agent-table">
+          <thead><tr><th>Module</th><th>Score</th><th>Percentage</th><th>Resultaat</th><th>Datum</th></tr></thead>
+          <tbody>${myResults.slice().reverse().map(r=>`<tr>
+            <td style="font-weight:600;">${r.module}</td>
+            <td>${r.score}/${r.total}</td>
+            <td><span class="badge ${r.pct>=70?'green':'amber'}">${r.pct}%</span></td>
+            <td>${r.pct>=70?'<span class="badge green">Geslaagd</span>':'<span class="badge amber">Herhalen</span>'}</td>
+            <td class="text-sm text-muted">${r.date}</td>
+          </tr>`).join('')}</tbody>
+        </table>`}
+      </div>
+    `;
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  LEARN PAGE
+// ═══════════════════════════════════════════════
+function renderLearnPage(c, mod, slideIdx) {
+  const slide = mod.slides[slideIdx];
+  const total = mod.slides.length;
+  const isLast = slideIdx === total - 1;
+
+  c.innerHTML = `
+    <div class="slide-area">
+      <div class="slide-day-label">${mod.dayLabel} · Slide ${slideIdx+1} van ${total}</div>
+      <div class="slide-title">${slide.title}</div>
+      <div class="slide-body">
+        <p>${slide.intro}</p>
+        ${slide.points && slide.points.length ? `<ul>${slide.points.map(p=>`<li>${p}</li>`).join('')}</ul>` : ''}
+        ${slide.tip ? `<div class="tip-box">💡 <strong>Tip:</strong> ${slide.tip}</div>` : ''}
+        ${slide.example ? `<div class="example-box">${slide.example}</div>` : ''}
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <button class="btn" onclick="renderLearnPage(document.getElementById('main-content'), currentModule, ${slideIdx-1})" ${slideIdx===0?'disabled':''}>← Vorige</button>
+      <div style="display:flex;gap:6px;">${Array.from({length:total}).map((_,i)=>`<div style="width:8px;height:8px;border-radius:50%;background:${i===slideIdx?'var(--green)':'var(--gray-200)'};"></div>`).join('')}</div>
+      ${isLast
+        ? `<button class="btn green-btn" onclick="startQuiz()">📝 Quiz starten →</button>`
+        : `<button class="btn primary" onclick="renderLearnPage(document.getElementById('main-content'), currentModule, ${slideIdx+1})">Volgende →</button>`
+      }
+    </div>
+    <div id="quiz-section" style="display:none;"></div>
+    <div id="done-section" style="display:none;"></div>
+  `;
+}
+
+function startQuiz() {
+  if (!currentModule.quiz || !currentModule.quiz.length) {
+    alert('Geen quiz beschikbaar voor deze module.');
+    return;
+  }
+  quizState = {
+    questions: shuffle(currentModule.quiz),
+    idx: 0,
+    score: 0,
+    answered: false
+  };
+  document.querySelector('.slide-area').style.display = 'none';
+  document.querySelector('[onclick*="startQuiz"]') && (document.querySelector('[onclick*="startQuiz"]').closest('div').style.display = 'none');
+  // Re-render with quiz
+  const c = document.getElementById('main-content');
+  c.innerHTML = `
+    <div id="quiz-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div>
+        <div style="font-size:17px;font-weight:600;">Quiz: ${currentModule.title}</div>
+        <div class="text-sm text-muted">Vraag <span id="q-num">1</span> van ${quizState.questions.length}</div>
+      </div>
+      <div style="font-size:14px;font-weight:600;">Score: <span id="live-score">0</span></div>
+    </div>
+    <div class="progress-bar mb-24" style="height:7px;"><div class="progress-fill" id="quiz-progress" style="width:0%"></div></div>
+    <div id="quiz-body" class="card" style="padding:28px;"></div>
+    <div id="done-section" style="display:none;"></div>
+  `;
+  renderQuestion();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function renderQuestion() {
+  const q = quizState.questions[quizState.idx];
+  quizState.answered = false;
+  const pct = Math.round((quizState.idx / quizState.questions.length)*100);
+  document.getElementById('quiz-progress').style.width = pct + '%';
+  document.getElementById('q-num').textContent = quizState.idx + 1;
+  document.getElementById('live-score').textContent = quizState.score;
+
+  const letters = ['A','B','C','D'];
+  document.getElementById('quiz-body').innerHTML = `
+    <div style="font-size:16px;font-weight:600;margin-bottom:20px;line-height:1.5;">${q.q}</div>
+    <div id="opts">${q.opts.map((o,i)=>`
+      <div class="quiz-opt" onclick="selectAnswer(${i})" id="opt-${i}">
+        <div class="quiz-opt-letter">${letters[i]}</div>
+        <div>${o}</div>
+      </div>
+    `).join('')}</div>
+    <div id="q-feedback" style="display:none;margin-top:16px;padding:14px;border-radius:8px;font-size:14px;"></div>
+    <div style="margin-top:16px;text-align:right;">
+      <button class="btn primary" id="next-btn" style="display:none;" onclick="nextQuestion()">
+        ${quizState.idx < quizState.questions.length - 1 ? 'Volgende vraag →' : 'Resultaten bekijken 🎉'}
+      </button>
+    </div>
+  `;
+}
+
+function selectAnswer(chosen) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  const q = quizState.questions[quizState.idx];
+  const correct = q.ans;
+  const isCorrect = chosen === correct;
+  if (isCorrect) quizState.score++;
+
+  // Style options
+  for(let i=0;i<q.opts.length;i++){
+    const el = document.getElementById('opt-'+i);
+    if (i === correct) { el.className = 'quiz-opt correct'; }
+    else if (i === chosen && !isCorrect) { el.className = 'quiz-opt wrong'; }
+    el.style.pointerEvents = 'none';
+  }
+
+  // Feedback
+  const fb = document.getElementById('q-feedback');
+  fb.style.display = 'block';
+  if (isCorrect) {
+    fb.style.background = 'var(--green-light)';
+    fb.style.color = 'var(--green-dark)';
+    fb.innerHTML = '✅ <strong>Correct!</strong> Goed gedaan.';
+  } else {
+    fb.style.background = 'var(--red-light)';
+    fb.style.color = 'var(--red)';
+    fb.innerHTML = `❌ <strong>Niet juist.</strong> Het goede antwoord is: <strong>${q.opts[correct]}</strong>`;
+  }
+
+  // Update live score
+  document.getElementById('live-score').textContent = quizState.score;
+  document.getElementById('next-btn').style.display = 'inline-flex';
+}
+
+function nextQuestion() {
+  if (quizState.idx < quizState.questions.length - 1) {
+    quizState.idx++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+async function finishQuiz() {
+  const score = quizState.score;
+  const total = quizState.questions.length;
+  const pct = Math.round((score/total)*100);
+  const passed = pct >= 70;
+
+  // Save result
+  const result = {
+    agentId: currentUser.id,
+    agent: currentUser.name,
+    module: currentModule.title,
+    score, total, pct,
+    date: new Date().toLocaleString('nl-NL', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })
+  };
+  quizResults.push(result);
+  if (!currentUser.scores) currentUser.scores = {};
+  currentUser.scores[currentModule.id] = pct;
+
+  // Update admin stats
+  const stat = document.getElementById('stat-completions');
+  if (stat) stat.textContent = parseInt(stat.textContent||0)+1;
+  addActivity(`${currentUser.name} voltooide "${currentModule.title}" — ${pct}%`);
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="card" style="max-width:560px;margin:0 auto;text-align:center;padding:40px 32px;">
+      <div style="font-size:64px;margin-bottom:20px;">${passed ? '🎉' : '📖'}</div>
+      <div style="font-size:22px;font-weight:700;margin-bottom:8px;">${passed ? 'Geslaagd!' : 'Bijna goed!'}</div>
+      <div style="font-size:36px;font-weight:700;color:${passed?'var(--green)':'var(--amber)'};margin-bottom:8px;">${pct}%</div>
+      <div class="text-sm text-muted mb-24">${score} van ${total} vragen correct</div>
+      <div id="done-feedback" style="background:var(--gray-50);border-radius:8px;padding:16px;font-size:14px;color:var(--text-muted);margin-bottom:24px;text-align:left;min-height:60px;">
+        <div class="spinner" style="margin:0 auto;"></div>
+      </div>
+      ${!passed ? `<div style="background:var(--amber-light);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--amber);margin-bottom:16px;">
+        ⚠️ Slaagdrempel is 70%. Bekijk de slides nog eens en probeer opnieuw.
+      </div>` : ''}
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button class="btn green-btn" onclick="navigateTo('agent-modules')">↩️ Terug naar modules</button>
+        <button class="btn" onclick="startQuiz()">🔄 Opnieuw</button>
+      </div>
+    </div>
+  `;
+
+  // AI feedback
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 200,
+        system: "Je bent een positieve en motiverende klantenservice-trainer bij AP Onderdelen BV. Schrijf een persoonlijke, bemoedigende terugkoppeling (max 2-3 zinnen) in het Nederlands op basis van de quizresultaten. Wees oprecht en concreet. Bij een lage score: adviseer de agent de slides te herhalen. Geef ALLEEN de tekst, geen opmaak of extra tekens.",
+        messages: [{ role: "user", content: `Agent: ${currentUser.name}\nModule: ${currentModule.title}\nScore: ${score}/${total} (${pct}%)\nGeef persoonlijke terugkoppeling.` }]
+      })
+    });
+    const data = await resp.json();
+    const fb = document.getElementById('done-feedback');
+    if (fb) fb.textContent = data.content[0].text;
+  } catch(e) {
+    const fb = document.getElementById('done-feedback');
+    if (fb) fb.textContent = passed
+      ? `Goed gedaan, ${currentUser.name}! Je hebt deze module succesvol afgerond met een score van ${pct}%.`
+      : `Goed geprobeerd, ${currentUser.name}. Bekijk de slides nog eens voor de onderwerpen waar je minder zeker over bent. Je kunt het!`;
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  ADMIN ACTIONS
+// ═══════════════════════════════════════════════
+let _editAgentCurrentPw = '';
+let _currentPwVisible = false;
+let _newPwVisible = false;
+
+function toggleCurrentPw() {
+  _currentPwVisible = !_currentPwVisible;
+  const el = document.getElementById('edit-agent-current-pw');
+  const btn = document.getElementById('btn-show-pw');
+  if (el) el.textContent = _currentPwVisible ? _editAgentCurrentPw : '••••••••';
+  if (btn) btn.textContent = _currentPwVisible ? '🙈 Verbergen' : '👁 Tonen';
+}
+
+function toggleNewPw() {
+  _newPwVisible = !_newPwVisible;
+  const inp = document.getElementById('edit-agent-password');
+  if (inp) inp.type = _newPwVisible ? 'text' : 'password';
+}
+
+function openEditAgent(agentId) {
+  const a = USERS.find(u=>u.id===agentId);
+  if (!a) return;
+  _editAgentCurrentPw = a.password;
+  _currentPwVisible = false;
+  _newPwVisible = false;
+  document.getElementById('edit-agent-id').value = a.id;
+  document.getElementById('edit-agent-name').value = a.name;
+  document.getElementById('edit-agent-username').value = a.username;
+  document.getElementById('edit-agent-password').value = '';
+  document.getElementById('edit-agent-location').value = a.location;
+  const pwEl = document.getElementById('edit-agent-current-pw');
+  const btn = document.getElementById('btn-show-pw');
+  if (pwEl) pwEl.textContent = '••••••••';
+  if (btn) btn.textContent = '👁 Tonen';
+  const newPwInp = document.getElementById('edit-agent-password');
+  if (newPwInp) newPwInp.type = 'password';
+  openModal('modal-edit-agent');
+}
+
+function saveEditAgent() {
+  const id = document.getElementById('edit-agent-id').value;
+  const name = document.getElementById('edit-agent-name').value.trim();
+  const username = document.getElementById('edit-agent-username').value.trim().toLowerCase();
+  const password = document.getElementById('edit-agent-password').value;
+  const location = document.getElementById('edit-agent-location').value;
+  if (!name || !username) { alert('Naam en gebruikersnaam zijn verplicht.'); return; }
+  if (USERS.find(u=>u.username===username && u.id!==id)) { alert('Gebruikersnaam al in gebruik.'); return; }
+  const a = USERS.find(u=>u.id===id);
+  if (!a) return;
+  a.name = name;
+  a.username = username;
+  a.location = location;
+  if (password) a.password = password;
+  closeModal('modal-edit-agent');
+  renderAgentsTable();
+  addActivity('Agent bijgewerkt: ' + name);
+}
+
+function addAgent() {
+  const name = document.getElementById('new-agent-name').value.trim();
+  const username = document.getElementById('new-agent-username').value.trim().toLowerCase();
+  const password = document.getElementById('new-agent-password').value;
+  const location = document.getElementById('new-agent-location').value;
+  if (!name || !username || !password) { alert('Vul alle velden in.'); return; }
+  if (USERS.find(u=>u.username===username)) { alert('Gebruikersnaam bestaat al.'); return; }
+  const newAgent = {
+    id: 'a' + Date.now(), name, username, password, role: 'agent', location,
+    color: COLORS[USERS.length % COLORS.length], progress:{}, scores:{}
+  };
+  USERS.push(newAgent);
+  document.getElementById('new-agent-name').value = '';
+  document.getElementById('new-agent-username').value = '';
+  document.getElementById('new-agent-password').value = '';
+  closeModal('modal-add-agent');
+  const el = document.getElementById('stat-total-agents');
+  if (el) el.textContent = USERS.filter(u=>u.role==='agent').length;
+  renderAgentsTable();
+  addActivity('Nieuwe agent toegevoegd: ' + name);
+}
+
+function deleteAgent(agentId) {
+  if (!confirm('Weet je zeker dat je deze agent wilt verwijderen?')) return;
+  const a = USERS.find(u=>u.id===agentId);
+  USERS = USERS.filter(u=>u.id!==agentId);
+  quizResults = quizResults.filter(r=>r.agentId!==agentId);
+  renderAgentsTable();
+  const el = document.getElementById('stat-total-agents');
+  if (el) el.textContent = USERS.filter(u=>u.role==='agent').length;
+  if (a) addActivity('Agent verwijderd: ' + a.name);
+}
+
+function addModule() {
+  const name = document.getElementById('new-mod-name').value.trim();
+  const day = document.getElementById('new-mod-day').value.trim();
+  const topics = document.getElementById('new-mod-topics').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const content = document.getElementById('new-mod-content').value.trim();
+  if (!name || !day || !content) { alert('Vul alle verplichte velden in.'); return; }
+  const newMod = {
+    id: 'mod' + Date.now(), title: name, dayLabel: day.toUpperCase(),
+    icon: '📋', iconBg: '#F0F0FF', desc: content.substring(0,120)+(content.length>120?'...':''),
+    quizTopics: topics.length ? topics : ['Algemene kennis'],
+    slides: [{ title: name, intro: content, points: topics }],
+    quiz: []
+  };
+  MODULES.push(newMod);
+  document.getElementById('new-mod-name').value = '';
+  document.getElementById('new-mod-day').value = '';
+  document.getElementById('new-mod-topics').value = '';
+  document.getElementById('new-mod-content').value = '';
+  closeModal('modal-add-module');
+  renderAdminModuleGrid();
+  addActivity('Nieuwe module toegevoegd: ' + name);
+}
+
+function addSlideField(title='', intro='', points='', tip='') {
+  const c = document.getElementById('edit-slides-container');
+  if (!c) return;
+  const idx = c.children.length;
+  const div = document.createElement('div');
+  div.style.cssText = 'background:var(--gray-50);border:1px solid var(--border);border-radius:8px;padding:14px;position:relative;';
+  div.innerHTML = `
+    <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:8px;display:flex;justify-content:space-between;">
+      SLIDE ${idx+1}
+      <button type="button" onclick="this.closest('div[style]').remove();reindexSlides();" style="border:none;background:var(--red-light);color:var(--red);border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;">✕</button>
+    </div>
+    <input type="text" class="form-input slide-title-inp" placeholder="Slide titel" value="${title.replace(/"/g,'&quot;')}" style="margin-bottom:6px;" />
+    <textarea class="form-input slide-intro-inp" placeholder="Introductietekst" rows="2" style="margin-bottom:6px;resize:vertical;">${intro}</textarea>
+    <input type="text" class="form-input slide-points-inp" placeholder="Bulletpunten (gescheiden door | bijv: Punt 1 | Punt 2 | Punt 3)" value="${points.replace(/"/g,'&quot;')}" style="margin-bottom:6px;" />
+    <input type="text" class="form-input slide-tip-inp" placeholder="💡 Tip (optioneel)" value="${tip.replace(/"/g,'&quot;')}" />
+  `;
+  c.appendChild(div);
+}
+
+function reindexSlides() {
+  const c = document.getElementById('edit-slides-container');
+  if (!c) return;
+  Array.from(c.children).forEach((d, i) => {
+    const lbl = d.querySelector('div');
+    if (lbl) lbl.childNodes[0].textContent = 'SLIDE ' + (i+1) + ' ';
+  });
+}
+
+function addQuizField(q='', a='', b='', c_='', d='', ans=0, exp='') {
+  const container = document.getElementById('edit-quiz-container');
+  if (!container) return;
+  const idx = container.children.length;
+  const div = document.createElement('div');
+  div.style.cssText = 'background:var(--gray-50);border:1px solid var(--border);border-radius:8px;padding:14px;';
+  div.innerHTML = `
+    <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:8px;display:flex;justify-content:space-between;">
+      VRAAG ${idx+1}
+      <button type="button" onclick="this.closest('div[style]').remove();reindexQuiz();" style="border:none;background:var(--red-light);color:var(--red);border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;">✕</button>
+    </div>
+    <input type="text" class="form-input quiz-q-inp" placeholder="Vraag tekst" value="${q.replace(/"/g,'&quot;')}" style="margin-bottom:6px;" />
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+      <input type="text" class="form-input quiz-a-inp" placeholder="Optie A" value="${a.replace(/"/g,'&quot;')}" />
+      <input type="text" class="form-input quiz-b-inp" placeholder="Optie B" value="${b.replace(/"/g,'&quot;')}" />
+      <input type="text" class="form-input quiz-c-inp" placeholder="Optie C" value="${c_.replace(/"/g,'&quot;')}" />
+      <input type="text" class="form-input quiz-d-inp" placeholder="Optie D" value="${d.replace(/"/g,'&quot;')}" />
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;">
+      <label style="font-size:12px;color:var(--text-muted);font-weight:600;">Juist antwoord:</label>
+      <select class="form-input quiz-ans-inp" style="width:auto;padding:4px 8px;">
+        <option value="0" ${ans===0?'selected':''}>A</option>
+        <option value="1" ${ans===1?'selected':''}>B</option>
+        <option value="2" ${ans===2?'selected':''}>C</option>
+        <option value="3" ${ans===3?'selected':''}>D</option>
+      </select>
+    </div>
+    <input type="text" class="form-input quiz-exp-inp" placeholder="Uitleg bij juist antwoord (optioneel)" value="${exp.replace(/"/g,'&quot;')}" />
+  `;
+  container.appendChild(div);
+}
+
+function reindexQuiz() {
+  const c = document.getElementById('edit-quiz-container');
+  if (!c) return;
+  Array.from(c.children).forEach((d, i) => {
+    const lbl = d.querySelector('div');
+    if (lbl) lbl.childNodes[0].textContent = 'VRAAG ' + (i+1) + ' ';
+  });
+}
+
+function openEditModule(moduleId) {
+  const m = MODULES.find(x=>x.id===moduleId);
+  if (!m) return;
+  document.getElementById('edit-mod-id').value = m.id;
+  document.getElementById('edit-mod-name').value = m.title;
+  document.getElementById('edit-mod-day').value = m.dayLabel;
+  document.getElementById('edit-mod-desc').value = m.desc || '';
+  document.getElementById('edit-mod-topics').value = (m.quizTopics||[]).join(', ');
+
+  // Render slides
+  const sc = document.getElementById('edit-slides-container');
+  if (sc) {
+    sc.innerHTML = '';
+    (m.slides||[]).forEach(s => {
+      addSlideField(
+        s.title||'',
+        s.intro||'',
+        (s.points||[]).join(' | '),
+        s.tip||''
+      );
+    });
+  }
+
+  // Render quiz questions
+  const qc = document.getElementById('edit-quiz-container');
+  if (qc) {
+    qc.innerHTML = '';
+    (m.quiz||[]).forEach(q => {
+      addQuizField(
+        q.q||'',
+        q.opts&&q.opts[0]||'',
+        q.opts&&q.opts[1]||'',
+        q.opts&&q.opts[2]||'',
+        q.opts&&q.opts[3]||'',
+        q.ans||0,
+        q.exp||q.uitleg||''
+      );
+    });
+  }
+
+  openModal('modal-edit-module');
+}
+
+function saveEditModule() {
+  const id = document.getElementById('edit-mod-id').value;
+  const m = MODULES.find(x=>x.id===id);
+  if (!m) return;
+  m.title = document.getElementById('edit-mod-name').value.trim();
+  m.dayLabel = document.getElementById('edit-mod-day').value.trim().toUpperCase();
+  m.desc = document.getElementById('edit-mod-desc').value.trim();
+  m.quizTopics = document.getElementById('edit-mod-topics').value.split(',').map(t=>t.trim()).filter(Boolean);
+
+  // Collect slides
+  const slideRows = document.querySelectorAll('#edit-slides-container > div');
+  m.slides = Array.from(slideRows).map(row => {
+    const title = (row.querySelector('.slide-title-inp')||{}).value || '';
+    const intro = (row.querySelector('.slide-intro-inp')||{}).value || '';
+    const pointsRaw = (row.querySelector('.slide-points-inp')||{}).value || '';
+    const tip = (row.querySelector('.slide-tip-inp')||{}).value || '';
+    const points = pointsRaw.split('|').map(p=>p.trim()).filter(Boolean);
+    return { title, intro, points, tip };
+  }).filter(s => s.title || s.intro);
+
+  // Collect quiz
+  const quizRows = document.querySelectorAll('#edit-quiz-container > div');
+  m.quiz = Array.from(quizRows).map(row => {
+    const q = (row.querySelector('.quiz-q-inp')||{}).value || '';
+    const a = (row.querySelector('.quiz-a-inp')||{}).value || '';
+    const b = (row.querySelector('.quiz-b-inp')||{}).value || '';
+    const c = (row.querySelector('.quiz-c-inp')||{}).value || '';
+    const d = (row.querySelector('.quiz-d-inp')||{}).value || '';
+    const ans = parseInt((row.querySelector('.quiz-ans-inp')||{}).value || 0);
+    const exp = (row.querySelector('.quiz-exp-inp')||{}).value || '';
+    return { q, opts:[a,b,c,d], ans, exp };
+  }).filter(q => q.q && q.opts[0]);
+
+  closeModal('modal-edit-module');
+  renderAdminModuleGrid();
+  addActivity('Module bijgewerkt: ' + m.title);
+}
+
+function deleteModule(moduleId) {
+  if (!confirm('Weet je zeker dat je deze module wilt verwijderen?')) return;
+  const m = MODULES.find(x=>x.id===moduleId);
+  MODULES = MODULES.filter(x=>x.id!==moduleId);
+  renderAdminModuleGrid();
+  if (m) addActivity('Module verwijderd: ' + m.title);
+}
+
+function addActivity(msg) {
+  const feed = document.getElementById('activity-feed');
+  if (!feed) return;
+  const now = new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+  const div = document.createElement('div');
+  div.className = 'activity-item';
+  div.innerHTML = `<div class="activity-dot"></div><div><div class="text-sm font-600">${msg}</div><div class="text-sm text-muted mt-4">Zojuist · ${now}</div></div>`;
+  if (feed.firstChild && feed.firstChild.textContent && feed.firstChild.textContent.includes('Nog geen')) feed.innerHTML = '';
+  feed.insertBefore(div, feed.firstChild);
+  while(feed.children.length > 10) feed.removeChild(feed.lastChild);
+}
+
+// ═══════════════════════════════════════════════
+//  MODALS
+// ═══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-backdrop').forEach(el => {
+  el.addEventListener('click', e => { if(e.target===el) el.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
